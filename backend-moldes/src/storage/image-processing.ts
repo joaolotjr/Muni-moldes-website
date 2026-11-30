@@ -24,7 +24,10 @@ export class UnreadableImageError extends Error {}
  * O tipo é conferido pelo conteúdo do arquivo, não pelo nome nem pelo que o
  * navegador declarou.
  */
-export async function processImage(input: Buffer): Promise<ProcessedImage> {
+export async function processImage(
+  input: Buffer,
+  maxSide: number = MAX_IMAGE_SIDE,
+): Promise<ProcessedImage> {
   try {
     const image = sharp(input, { failOn: 'error' });
     const { format } = await image.metadata();
@@ -35,11 +38,12 @@ export async function processImage(input: Buffer): Promise<ProcessedImage> {
     const { data, info } = await image
       .rotate()
       .resize({
-        width: MAX_IMAGE_SIDE,
-        height: MAX_IMAGE_SIDE,
+        width: maxSide,
+        height: maxSide,
         fit: 'inside',
         withoutEnlargement: true,
       })
+      // O WebP mantém a transparência (logos em PNG com fundo transparente).
       .webp({ quality: WEBP_QUALITY })
       .toBuffer({ resolveWithObject: true });
 

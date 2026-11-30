@@ -13,6 +13,7 @@ import { StorageModule } from './storage/storage.module';
 import { NewsModule } from './news/news.module';
 import { SettingsModule } from './settings/settings.module';
 import { AuditModule } from './audit/audit.module';
+import { ClientsModule } from './clients/clients.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { AuditModule } from './audit/audit.module';
     UsersModule,
     AuthModule,
     CollectionsModule,
+    ClientsModule,
     ProductsModule,
     NewsModule,
     SettingsModule,
