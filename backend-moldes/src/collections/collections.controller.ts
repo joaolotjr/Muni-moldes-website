@@ -19,6 +19,8 @@ import type { AuthUser } from '../auth/permissions';
 import { isVisibleNow } from '../visibility';
 import { StorageService } from '../storage/storage.service';
 import { imageUploadOptions } from '../storage/image-upload';
+import { requestedLang } from '../translations/lang';
+import { TranslationsService } from '../translations/translations.service';
 
 import {
   CreateCollectionDto,
@@ -31,16 +33,24 @@ export class CollectionsController {
   constructor(
     private readonly collectionsService: CollectionsService,
     private readonly storage: StorageService,
+    private readonly translations: TranslationsService,
   ) {}
 
   // Sem login, só as categorias visíveis no site.
   @OptionalAuth()
   @Get()
-  findAll(
+  async findAll(
     @CurrentUser() user: AuthUser | undefined,
     @Query('public') isPublic?: string,
+    @Query('lang') langParam?: string,
   ) {
-    return this.collectionsService.findAll(!user || isPublic === 'true');
+    const collections = await this.collectionsService.findAll(
+      !user || isPublic === 'true',
+    );
+    const lang = requestedLang(langParam);
+    return lang
+      ? this.translations.overlay('collection', collections, lang)
+      : collections;
   }
 
   @OptionalAuth()
@@ -48,12 +58,16 @@ export class CollectionsController {
   async findOne(
     @CurrentUser() user: AuthUser | undefined,
     @Param('id', ParseUUIDPipe) id: string,
+    @Query('lang') langParam?: string,
   ) {
     const collection = await this.collectionsService.findOne(id);
     if (!user && !isVisibleNow(collection)) {
       throw new NotFoundException(`Collection #${id} not found`);
     }
-    return collection;
+    const lang = requestedLang(langParam);
+    return lang
+      ? this.translations.overlayOne('collection', collection, lang)
+      : collection;
   }
 
   @Auth('collections')

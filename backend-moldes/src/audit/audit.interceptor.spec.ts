@@ -48,6 +48,21 @@ describe('classify', () => {
     ],
     ['PUT', '/auth/password', { area: 'auth', action: 'password_change' }],
     [
+      'PUT',
+      `/translations/${ID}`,
+      { area: 'translations', action: 'review', targetId: ID },
+    ],
+    [
+      'POST',
+      `/translations/${ID}/retranslate`,
+      { area: 'translations', action: 'retranslate', targetId: ID },
+    ],
+    [
+      'POST',
+      '/translations/backfill',
+      { area: 'translations', action: 'backfill' },
+    ],
+    [
       'DELETE',
       `/users/${ID}`,
       { area: 'users', action: 'delete', targetId: ID },
@@ -62,6 +77,7 @@ describe('classify', () => {
     ['POST', '/auth/logout'],
     ['POST', '/desconhecido'],
     ['POST', '/'],
+    ['GET', '/translations/summary'],
   ])('não registra %s %s', (method, path) => {
     expect(classify(method, path)).toBeNull();
   });

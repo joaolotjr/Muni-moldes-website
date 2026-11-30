@@ -1,4 +1,17 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, Query, UseInterceptors, UploadedFile, NotFoundException, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Put,
+  Delete,
+  Query,
+  UseInterceptors,
+  UploadedFile,
+  NotFoundException,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { Auth, CurrentUser, OptionalAuth } from '../auth/auth.decorator';
 import type { AuthUser } from '../auth/permissions';
@@ -7,34 +20,50 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { CreateProductDto, UpdateProductDto } from './dto/save-product.dto';
 import { StorageService } from '../storage/storage.service';
 import { imageUploadOptions } from '../storage/image-upload';
+import { requestedLang } from '../translations/lang';
+import { TranslationsService } from '../translations/translations.service';
 
 @Controller('products')
 export class ProductsController {
   constructor(
     private readonly productsService: ProductsService,
     private readonly storage: StorageService,
+    private readonly translations: TranslationsService,
   ) {}
 
   // Sem login, só o que está visível no site. Itens inativos ou agendados
   // aparecem apenas para quem está logado no painel.
   @OptionalAuth()
   @Get()
-  findAll(
+  async findAll(
     @CurrentUser() user: AuthUser | undefined,
     @Query('collection') collectionSlug?: string,
     @Query('public') isPublic?: string,
+    @Query('lang') langParam?: string,
   ) {
-    return this.productsService.findAll(collectionSlug, !user || isPublic === 'true');
+    const products = await this.productsService.findAll(
+      collectionSlug,
+      !user || isPublic === 'true',
+    );
+    const lang = requestedLang(langParam);
+    return lang ? this.translations.overlayProducts(products, lang) : products;
   }
 
   @OptionalAuth()
   @Get(':slug')
-  async findOne(@CurrentUser() user: AuthUser | undefined, @Param('slug') slug: string) {
+  async findOne(
+    @CurrentUser() user: AuthUser | undefined,
+    @Param('slug') slug: string,
+    @Query('lang') langParam?: string,
+  ) {
     const product = await this.productsService.findOne(slug);
     if (!user && !isVisibleNow(product)) {
       throw new NotFoundException(`Product with slug ${slug} not found`);
     }
-    return product;
+    const lang = requestedLang(langParam);
+    return lang
+      ? (await this.translations.overlayProducts([product], lang))[0]
+      : product;
   }
 
   @Auth('products')
@@ -45,7 +74,10 @@ export class ProductsController {
 
   @Auth('products')
   @Put(':id')
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() body: UpdateProductDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: UpdateProductDto,
+  ) {
     return this.productsService.update(id, body);
   }
 
@@ -61,7 +93,7 @@ export class ProductsController {
   async uploadImage(
     @Param('id', ParseUUIDPipe) id: string,
     @UploadedFile() file: Express.Multer.File | undefined,
-    @Body('isCover') isCover?: string
+    @Body('isCover') isCover?: string,
   ) {
     // Confere o produto antes de guardar o arquivo, para não sobrar foto órfã.
     await this.productsService.findById(id);

@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { CollectionsService } from './collections.service';
 import { Collection } from './entities/collection.entity';
+import { translationsProvider } from '../translations/translations.mock';
 import { StorageService } from '../storage/storage.service';
 
 describe('CollectionsService', () => {
@@ -42,6 +43,7 @@ describe('CollectionsService', () => {
         CollectionsService,
         { provide: getRepositoryToken(Collection), useValue: repository },
         { provide: StorageService, useValue: storage },
+        translationsProvider(),
       ],
     }).compile();
 

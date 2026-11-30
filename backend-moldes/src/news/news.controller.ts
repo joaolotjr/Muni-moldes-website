@@ -7,6 +7,7 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   Request,
   UploadedFile,
   UseInterceptors,
@@ -15,6 +16,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { Auth } from '../auth/auth.decorator';
 import { imageUploadOptions } from '../storage/image-upload';
 import { StorageService } from '../storage/storage.service';
+import { requestedLang } from '../translations/lang';
+import { TranslationsService } from '../translations/translations.service';
 import { UsersService } from '../users/users.service';
 import { SaveNewsDto } from './dto/save-news.dto';
 import { NewsService } from './news.service';
@@ -25,13 +28,16 @@ export class NewsController {
     private readonly newsService: NewsService,
     private readonly usersService: UsersService,
     private readonly storage: StorageService,
+    private readonly translations: TranslationsService,
   ) {}
 
   // ---- Site (sem login): só notícias publicadas
 
   @Get()
-  findPublished() {
-    return this.newsService.findPublished();
+  async findPublished(@Query('lang') langParam?: string) {
+    const posts = await this.newsService.findPublished();
+    const lang = requestedLang(langParam);
+    return lang ? this.translations.overlay('news', posts, lang) : posts;
   }
 
   // ---- Painel (com login). As rotas "admin" vêm antes de ":slug" para não serem confundidas.
@@ -49,8 +55,13 @@ export class NewsController {
   }
 
   @Get(':slug')
-  findPublishedBySlug(@Param('slug') slug: string) {
-    return this.newsService.findPublishedBySlug(slug);
+  async findPublishedBySlug(
+    @Param('slug') slug: string,
+    @Query('lang') langParam?: string,
+  ) {
+    const post = await this.newsService.findPublishedBySlug(slug);
+    const lang = requestedLang(langParam);
+    return lang ? this.translations.overlayOne('news', post, lang) : post;
   }
 
   @Auth('news')

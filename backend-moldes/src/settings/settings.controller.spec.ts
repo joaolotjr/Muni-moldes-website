@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { SettingsController } from './settings.controller';
+import { translationsProvider } from '../translations/translations.mock';
 import { SettingsService } from './settings.service';
 
 describe('SettingsController', () => {
@@ -11,7 +12,10 @@ describe('SettingsController', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [SettingsController],
-      providers: [{ provide: SettingsService, useValue: service }],
+      providers: [
+        { provide: SettingsService, useValue: service },
+        translationsProvider(),
+      ],
     }).compile();
 
     controller = module.get(SettingsController);

@@ -10,6 +10,7 @@ import { Product } from './entities/product.entity';
 import { ProductImage } from './entities/product-image.entity';
 import { Collection } from '../collections/entities/collection.entity';
 import { StorageService } from '../storage/storage.service';
+import { TranslationsService } from '../translations/translations.service';
 import { assertValidSchedule, saveWithClearErrors } from '../common/save-rules';
 import {
   CreateProductDto,
@@ -27,6 +28,7 @@ export class ProductsService implements OnApplicationBootstrap {
     @InjectRepository(Collection)
     private collectionsRepository: Repository<Collection>,
     private storage: StorageService,
+    private translations: TranslationsService,
   ) {}
 
   /**
@@ -104,6 +106,7 @@ export class ProductsService implements OnApplicationBootstrap {
     const saved = await saveWithClearErrors(() =>
       this.productsRepository.save(product),
     );
+    await this.translations.sync('product', saved.id, saved);
     return this.findById(saved.id);
   }
 
@@ -202,6 +205,7 @@ export class ProductsService implements OnApplicationBootstrap {
     // garante que vale a principal escolhida.
     delete (product as Partial<Product>).collection;
     await saveWithClearErrors(() => this.productsRepository.save(product));
+    await this.translations.sync('product', id, product);
     return this.findById(id);
   }
 
@@ -210,6 +214,7 @@ export class ProductsService implements OnApplicationBootstrap {
       where: { product_id: id },
     });
     await this.productsRepository.delete(id);
+    await this.translations.remove('product', id);
     await Promise.all(
       images.map((image) => this.storage.removeByUrl(image.image_url)),
     );

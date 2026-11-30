@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -17,6 +18,8 @@ import { Auth, CurrentUser, OptionalAuth } from '../auth/auth.decorator';
 import type { AuthUser } from '../auth/permissions';
 import { imageUploadOptions } from '../storage/image-upload';
 import { StorageService } from '../storage/storage.service';
+import { requestedLang } from '../translations/lang';
+import { TranslationsService } from '../translations/translations.service';
 import { ClientsService } from './clients.service';
 import { ReorderClientsDto } from './dto/reorder-clients.dto';
 import { CreateClientDto, UpdateClientDto } from './dto/save-client.dto';
@@ -29,14 +32,20 @@ export class ClientsController {
   constructor(
     private readonly clientsService: ClientsService,
     private readonly storage: StorageService,
+    private readonly translations: TranslationsService,
   ) {}
 
   // Sem login, só os ativos (é o que o site mostra). No painel, todos.
   @OptionalAuth()
   @Get()
-  findAll(@CurrentUser() user: AuthUser | undefined) {
+  async findAll(
+    @CurrentUser() user: AuthUser | undefined,
+    @Query('lang') langParam?: string,
+  ) {
     const canManage = user?.permissions.includes('clients') ?? false;
-    return this.clientsService.findAll(!canManage);
+    const clients = await this.clientsService.findAll(!canManage);
+    const lang = requestedLang(langParam);
+    return lang ? this.translations.overlay('client', clients, lang) : clients;
   }
 
   @Auth('clients')

@@ -13,6 +13,7 @@ import { NewsPost } from '../news/entities/news-post.entity';
 import { Product } from '../products/entities/product.entity';
 import { User } from '../users/entities/user.entity';
 import { Client } from '../clients/entities/client.entity';
+import { ContentTranslation } from '../translations/entities/content-translation.entity';
 import { AuditService } from './audit.service';
 
 // Onde buscar o nome do item de cada área, para o registro dizer "qual".
@@ -22,6 +23,7 @@ const TARGETS: Record<string, { entity: new () => object; label: string }> = {
   news: { entity: NewsPost, label: 'title' },
   users: { entity: User, label: 'name' },
   clients: { entity: Client, label: 'name' },
+  translations: { entity: ContentTranslation, label: 'field' },
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -49,6 +51,15 @@ export function classify(method: string, path: string): Classified | null {
   }
   if (!(area in TARGETS)) return null;
 
+  if (area === 'translations') {
+    if (second === 'backfill' && method === 'POST')
+      return { area, action: 'backfill' };
+    const id = second && UUID.test(second) ? second : undefined;
+    if (third === 'retranslate' && method === 'POST')
+      return { area, action: 'retranslate', targetId: id };
+    if (method === 'PUT') return { area, action: 'review', targetId: id };
+    return null;
+  }
   if (second === 'order' && method === 'PUT')
     return { area, action: 'reorder' };
   const targetId = second && UUID.test(second) ? second : undefined;
