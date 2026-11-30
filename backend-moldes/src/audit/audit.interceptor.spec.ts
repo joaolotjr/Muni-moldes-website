@@ -36,6 +36,16 @@ describe('classify', () => {
     ],
     ['PUT', '/settings', { area: 'settings', action: 'update' }],
     ['PUT', '/collections/order', { area: 'collections', action: 'reorder' }],
+    [
+      'POST',
+      `/clients/${ID}/logo`,
+      { area: 'clients', action: 'image_add', targetId: ID },
+    ],
+    [
+      'DELETE',
+      `/clients/${ID}`,
+      { area: 'clients', action: 'delete', targetId: ID },
+    ],
     ['PUT', '/auth/password', { area: 'auth', action: 'password_change' }],
     [
       'DELETE',

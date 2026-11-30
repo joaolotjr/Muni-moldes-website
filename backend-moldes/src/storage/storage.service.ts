@@ -76,14 +76,17 @@ export class StorageService {
    * (/uploads/<arquivo>). Toda foto é guardada em WebP, já reduzida e sem
    * metadados; o nome vem de um UUID, nunca do nome enviado.
    */
-  async saveImage(file: Express.Multer.File | undefined): Promise<string> {
+  async saveImage(
+    file: Express.Multer.File | undefined,
+    maxSide?: number,
+  ): Promise<string> {
     if (!file) {
       throw new BadRequestException('Envie uma imagem.');
     }
 
     let processed: Awaited<ReturnType<typeof processImage>>;
     try {
-      processed = await processImage(file.buffer);
+      processed = await processImage(file.buffer, maxSide);
     } catch (error) {
       if (!(error instanceof UnreadableImageError)) throw error;
       this.logger.warn(

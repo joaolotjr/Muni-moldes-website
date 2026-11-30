@@ -10,6 +10,7 @@ const areas: Record<string, string> = {
   news: 'Notícias',
   settings: 'Configurações',
   users: 'Usuários',
+  clients: 'Clientes e parceiros',
   auth: 'Acesso',
 };
 
@@ -19,6 +20,7 @@ const things: Record<string, string> = {
   collections: 'a categoria',
   news: 'a notícia',
   users: 'o usuário',
+  clients: 'o cadastro',
 };
 
 function describe(log: AuditLog): string {
@@ -34,10 +36,12 @@ function describe(log: AuditLog): string {
     case 'image_add':
       if (log.area === 'news') return `Trocou a imagem da notícia${name}`;
       if (log.area === 'collections') return `Trocou a foto de capa da categoria${name}`;
+      if (log.area === 'clients') return `Trocou o logo de${name}`;
       return `Adicionou uma foto ao produto${name}`;
     case 'image_remove':
       if (log.area === 'news') return `Removeu a imagem da notícia${name}`;
       if (log.area === 'collections') return `Removeu a foto de capa da categoria${name}`;
+      if (log.area === 'clients') return `Removeu o logo de${name}`;
       return `Removeu uma foto do produto${name}`;
     case 'login':
       return 'Entrou no painel';
@@ -46,7 +50,7 @@ function describe(log: AuditLog): string {
     case 'login_failed':
       return 'Tentativa de login com senha ou e-mail errados';
     case 'reorder':
-      return 'Mudou a ordem das categorias';
+      return log.area === 'clients' ? 'Mudou a ordem dos clientes e parceiros' : 'Mudou a ordem das categorias';
     case 'password_change':
       return 'Trocou a própria senha';
     default:

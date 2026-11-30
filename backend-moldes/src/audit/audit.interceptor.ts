@@ -12,6 +12,7 @@ import { Collection } from '../collections/entities/collection.entity';
 import { NewsPost } from '../news/entities/news-post.entity';
 import { Product } from '../products/entities/product.entity';
 import { User } from '../users/entities/user.entity';
+import { Client } from '../clients/entities/client.entity';
 import { AuditService } from './audit.service';
 
 // Onde buscar o nome do item de cada área, para o registro dizer "qual".
@@ -20,6 +21,7 @@ const TARGETS: Record<string, { entity: new () => object; label: string }> = {
   collections: { entity: Collection, label: 'name' },
   news: { entity: NewsPost, label: 'title' },
   users: { entity: User, label: 'name' },
+  clients: { entity: Client, label: 'name' },
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,8 +52,8 @@ export function classify(method: string, path: string): Classified | null {
   if (second === 'order' && method === 'PUT')
     return { area, action: 'reorder' };
   const targetId = second && UUID.test(second) ? second : undefined;
-  // Fotos de produto (/images) e capa de notícia (/cover).
-  if (third === 'images' || third === 'cover') {
+  // Fotos de produto (/images), capas (/cover) e logos de clientes (/logo).
+  if (third === 'images' || third === 'cover' || third === 'logo') {
     if (method === 'POST') return { area, action: 'image_add', targetId };
     if (method === 'DELETE') return { area, action: 'image_remove', targetId };
     return null;

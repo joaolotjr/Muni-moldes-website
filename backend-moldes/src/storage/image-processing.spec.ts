@@ -31,6 +31,31 @@ describe('processImage', () => {
     expect(result.buffer.length).toBeLessThan(original.length);
   });
 
+  it('aceita um tamanho máximo menor, para logos', async () => {
+    const original = await photo(1200, 500).png().toBuffer();
+
+    const result = await processImage(original, 600);
+
+    expect([result.width, result.height]).toEqual([600, 250]);
+  });
+
+  it('preserva a transparência', async () => {
+    const original = await sharp({
+      create: {
+        width: 400,
+        height: 200,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const result = await processImage(original, 600);
+
+    expect((await sharp(result.buffer).metadata()).hasAlpha).toBe(true);
+  });
+
   it('não amplia foto que já é pequena', async () => {
     const original = await photo(800, 600).png().toBuffer();
 

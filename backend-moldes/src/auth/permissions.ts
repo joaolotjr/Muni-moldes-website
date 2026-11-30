@@ -6,6 +6,7 @@ export const PERMISSIONS = [
   'news',
   'settings',
   'users',
+  'clients',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

@@ -96,3 +96,24 @@ export interface AuditLog {
   target: string | null;
   ip: string | null;
 }
+
+export type ClientType = 'client' | 'partner';
+
+export const clientTypeLabels: Record<ClientType, string> = {
+  client: 'Cliente',
+  partner: 'Parceiro',
+};
+
+export interface Client {
+  id: string;
+  name: string;
+  type: ClientType;
+  logo_url: string | null;
+  city: string | null;
+  link: string | null;
+  testimonial: string | null;
+  testimonial_author: string | null;
+  testimonial_role: string | null;
+  is_active: boolean;
+  sort_order: number;
+}

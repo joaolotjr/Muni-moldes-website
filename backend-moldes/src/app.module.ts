@@ -13,6 +13,7 @@ import { StorageModule } from './storage/storage.module';
 import { NewsModule } from './news/news.module';
 import { SettingsModule } from './settings/settings.module';
 import { AuditModule } from './audit/audit.module';
+import { ClientsModule } from './clients/clients.module';
 
 @Module({
   imports: [
@@ -35,12 +36,14 @@ import { AuditModule } from './audit/audit.module';
     // bem mais apertado (ver AuthController).
     ThrottlerModule.forRoot({
       throttlers: [{ ttl: 60_000, limit: 600 }],
-      errorMessage: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+      errorMessage:
+        'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
     }),
     AuditModule,
     UsersModule,
     AuthModule,
     CollectionsModule,
+    ClientsModule,
     ProductsModule,
     NewsModule,
     SettingsModule,
