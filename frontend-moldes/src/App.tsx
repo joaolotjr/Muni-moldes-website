@@ -27,6 +27,8 @@ import { ActivityLog } from './pages/admin/ActivityLog';
 import { RequirePermission } from './components/admin/RequirePermission';
 import { QuoteProvider } from './contexts/QuoteContext';
 import { QuoteList } from './pages/public/QuoteList';
+import { ClientsList } from './pages/admin/ClientsList';
+import { ClientForm } from './pages/admin/ClientForm';
 
 export default function App() {
   return (
@@ -67,6 +69,9 @@ export default function App() {
               <Route path="usuarios" element={<RequirePermission permission="users"><UsersList /></RequirePermission>} />
               <Route path="usuarios/novo" element={<RequirePermission permission="users"><UserForm /></RequirePermission>} />
               <Route path="usuarios/:id" element={<RequirePermission permission="users"><UserForm /></RequirePermission>} />
+              <Route path="clientes" element={<RequirePermission permission="clients"><ClientsList /></RequirePermission>} />
+              <Route path="clientes/novo" element={<RequirePermission permission="clients"><ClientForm /></RequirePermission>} />
+              <Route path="clientes/:id" element={<RequirePermission permission="clients"><ClientForm /></RequirePermission>} />
               <Route path="atividades" element={<RequirePermission permission="users"><ActivityLog /></RequirePermission>} />
               <Route path="minha-conta" element={<Account />} />
             </Route>

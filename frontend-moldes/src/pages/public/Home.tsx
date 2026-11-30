@@ -10,6 +10,7 @@ import { ProductCard } from '../../components/public/ProductCard';
 import { QuoteBand } from '../../components/public/QuoteBand';
 import type { Collection, Product } from '../../types';
 import { collectionCover, countByCollectionId } from '../../utils/products';
+import { ClientsSection } from '../../components/public/ClientsSection';
 
 const differentials = [
   {
@@ -299,6 +300,9 @@ export function Home() {
           </div>
         </section>
       )}
+
+      {/* Clientes e parceiros (só aparece com cadastro ativo) */}
+      <ClientsSection />
 
       {/* Nossa história */}
       <section className="container-page py-14 sm:py-24 lg:py-32">

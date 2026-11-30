@@ -36,7 +36,8 @@ import { ClientsModule } from './clients/clients.module';
     // bem mais apertado (ver AuthController).
     ThrottlerModule.forRoot({
       throttlers: [{ ttl: 60_000, limit: 600 }],
-      errorMessage: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+      errorMessage:
+        'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
     }),
     AuditModule,
     UsersModule,

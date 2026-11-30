@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { FolderTree, History, LayoutDashboard, LogOut, Newspaper, Package, Settings, Users, type LucideIcon } from 'lucide-react';
+import { FolderTree, Handshake, History, LayoutDashboard, LogOut, Newspaper, Package, Settings, Users, type LucideIcon } from 'lucide-react';
 import { logout } from '../../services/api';
 import { useSessionUser } from '../../services/session';
 import type { Permission } from '../../config/permissions';
@@ -19,6 +19,7 @@ const navItems: NavItem[] = [
   { name: 'Categorias', path: '/admin/colecoes', icon: FolderTree, exact: false, permission: 'collections' },
   { name: 'Notícias', path: '/admin/noticias', icon: Newspaper, exact: false, permission: 'news' },
   { name: 'Configurações', path: '/admin/configuracoes', icon: Settings, exact: false, permission: 'settings' },
+  { name: 'Clientes e parceiros', path: '/admin/clientes', icon: Handshake, exact: false, permission: 'clients' },
   { name: 'Usuários', path: '/admin/usuarios', icon: Users, exact: false, permission: 'users' },
   { name: 'Atividades', path: '/admin/atividades', icon: History, exact: false, permission: 'users' },
 ];

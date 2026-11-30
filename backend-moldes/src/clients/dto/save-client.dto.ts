@@ -52,7 +52,9 @@ export class CreateClientDto {
   @IsOptional()
   @TrimToNull()
   @IsString()
-  @MaxLength(150, { message: 'O autor do depoimento pode ter até 150 caracteres' })
+  @MaxLength(150, {
+    message: 'O autor do depoimento pode ter até 150 caracteres',
+  })
   testimonial_author?: string | null;
 
   @IsOptional()

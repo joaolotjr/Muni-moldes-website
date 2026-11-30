@@ -4,6 +4,7 @@ import {
   CreateCollectionDto,
   UpdateCollectionDto,
 } from '../collections/dto/save-collection.dto';
+import { CreateClientDto } from '../clients/dto/save-client.dto';
 import {
   CreateProductDto,
   UpdateProductDto,
@@ -246,5 +247,40 @@ describe('Campos de código, dados técnicos e categorias do produto', () => {
     expect(
       (await check(CreateProductDto, { ...base, collection_ids: six })).fields,
     ).toEqual(['collection_ids']);
+  });
+});
+
+describe('CreateClientDto', () => {
+  it('aceita o cadastro completo', async () => {
+    const { fields } = await check(CreateClientDto, {
+      name: 'Doceria',
+      type: 'partner',
+      city: 'Belo Horizonte, MG',
+      link: 'https://instagram.com/doceria',
+      testimonial: 'Moldes ótimos.',
+      testimonial_author: 'Ana',
+      testimonial_role: 'Proprietária',
+      is_active: true,
+    });
+
+    expect(fields).toEqual([]);
+  });
+
+  it('recusa link sem https, tipo desconhecido e depoimento longo', async () => {
+    const { fields } = await check(CreateClientDto, {
+      name: 'Doceria',
+      type: 'fornecedor',
+      link: 'instagram.com/doceria',
+      testimonial: 'x'.repeat(401),
+    });
+
+    expect(fields).toEqual(['link', 'testimonial', 'type']);
+  });
+
+  it('exige o nome e recusa campo estranho', async () => {
+    expect((await check(CreateClientDto, { logo_url: '/x' })).fields).toEqual([
+      'logo_url',
+      'name',
+    ]);
   });
 });
