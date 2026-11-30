@@ -67,3 +67,48 @@ jobs:
       - name: Vulnerabilidades altas em dependências de produção
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
+
+  # Aplica as migrações num banco vazio e confere se as entidades batem com elas:
+  # mudar uma entidade sem criar a migração correspondente deixa este job vermelho.
+  banco:
+    name: banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      DB_PORT: '5432'
+      DB_USER: ci
+      DB_PASSWORD: ci
+      DB_NAME: ci
+    defaults:
+      run:
+        working-directory: backend-moldes
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: backend-moldes/package-lock.json
+      - name: Instalar dependências
+        run: npm ci
+      - name: Aplicar as migrações num banco vazio
+        run: npm run migration:run
+      - name: Entidades e migrações batem
+        run: npm run migration:check
+      - name: Desfazer a última migração
+        run: npm run migration:revert
