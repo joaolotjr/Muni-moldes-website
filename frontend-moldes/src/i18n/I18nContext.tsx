@@ -10,7 +10,7 @@ interface I18nContextType {
   m: Messages;
   /** Endereço em português ("/catalogo") convertido para a língua da página. */
   lp: (ptPath: string) => string;
-  /** A página atual na outra língua. */
+  /** Para onde o seletor de língua leva: a página inicial da língua escolhida. */
   switchTo: (lang: Lang) => string;
 }
 
@@ -33,16 +33,17 @@ function upsertHead(selector: string, create: () => HTMLElement, apply: (el: HTM
 export function I18nProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
   const lang = langFromPath(location.pathname);
-  const current = location.pathname + location.search;
 
   const value = useMemo<I18nContextType>(
     () => ({
       lang,
       m: MESSAGES[lang],
       lp: (ptPath) => localizePath(ptPath, lang),
-      switchTo: (to) => switchLangPath(current, to),
+      // Decisão do João: trocar de língua leva à página inicial, não à mesma página.
+      // As ligações hreflang abaixo continuam apontando a mesma página na outra língua.
+      switchTo: (to) => localizePath('/', to),
     }),
-    [lang, current],
+    [lang],
   );
 
   useEffect(() => {
