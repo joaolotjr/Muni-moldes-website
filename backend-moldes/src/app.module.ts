@@ -16,6 +16,7 @@ import { AuditModule } from './audit/audit.module';
 import { ClientsModule } from './clients/clients.module';
 import { TranslationsModule } from './translations/translations.module';
 import { databaseOptions } from './database/database-options';
+import { HealthController } from './health/health.controller';
 
 @Module({
   imports: [
@@ -43,7 +44,7 @@ import { databaseOptions } from './database/database-options';
     StorageModule,
     TranslationsModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
