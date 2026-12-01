@@ -112,3 +112,53 @@ jobs:
         run: npm run migration:check
       - name: Desfazer a última migração
         run: npm run migration:revert
+
+  imagens:
+    name: Imagens Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir a imagem da API
+        run: docker build -t muni-api:ci backend-moldes
+      - name: Construir a imagem do site
+        run: docker build -t muni-site:ci --build-arg VITE_API_URL=/api frontend-moldes
+      - name: A API sobe em produção, aplica as migrações e responde no /health
+        run: |
+          docker run -d --name api --network host \
+            -e NODE_ENV=production -e CORS_ORIGINS=http://localhost \
+            -e DB_HOST=localhost -e DB_PORT=5432 -e DB_USER=ci -e DB_PASSWORD=ci -e DB_NAME=ci \
+            -e JWT_SECRET=segredo-apenas-para-o-teste-de-integracao-continua \
+            muni-api:ci
+          for i in $(seq 1 45); do
+            if curl -fsS http://localhost:3333/health; then echo; exit 0; fi
+            sleep 2
+          done
+          docker logs api
+          exit 1
+      - name: O site responde, inclusive em caminhos do aplicativo
+        run: |
+          docker run -d --name site -p 8080:80 muni-site:ci
+          for i in $(seq 1 15); do curl -fsS -o /dev/null http://localhost:8080/ && break; sleep 1; done
+          for path in / /catalogo /en/catalog /molde/qualquer; do
+            curl -fsS "http://localhost:8080$path" | grep -q '<div id="root">' || { echo "falhou: $path"; exit 1; }
+          done
+          echo "site ok"
+      - name: A imagem da API não leva o .env nem roda como root
+        run: |
+          test "$(docker exec api id -u)" != "0"
+          ! docker exec api test -e /app/.env
