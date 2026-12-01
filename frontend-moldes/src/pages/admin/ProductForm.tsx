@@ -9,6 +9,7 @@ import { slugify } from '../../utils/slugify';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import { VisibilityFields } from '../../components/admin/VisibilityFields';
+import { pathAfterSave } from '../../utils/translations';
 import { badgeLabels, type Collection, type Product, type ProductBadge, type ProductImage } from '../../types';
 
 /** Igual a MAX_COLLECTIONS no backend (save-product.dto.ts). */
@@ -229,7 +230,7 @@ export function ProductForm() {
     }
 
     showToast('Produto salvo!', 'success');
-    navigate('/admin/produtos');
+    navigate(await pathAfterSave('product', productId!, '/admin/produtos'));
   };
 
   if (loadingProduct) {

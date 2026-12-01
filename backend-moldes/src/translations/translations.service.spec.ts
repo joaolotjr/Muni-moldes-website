@@ -312,6 +312,16 @@ describe('TranslationsService', () => {
       ).toBe('Molde coração');
     });
 
+    it('de um conteúdo só, na ordem dos campos e com os rótulos', async () => {
+      await save({ description: 'Silicone', name: 'Molde' }, 'p1');
+      await save({ name: 'Outro' }, 'p2');
+      const rows = await service.list({ types: ['product'], entityId: 'p1' });
+      expect(rows.map((r) => [r.field, r.field_label, r.type_label])).toEqual([
+        ['name', 'Nome', 'Produto'],
+        ['description', 'Descrição', 'Produto'],
+      ]);
+    });
+
     it('a conferência geral põe na fila o conteúdo ainda sem tradução', async () => {
       entities.Product = [{ id: 'p1', name: 'Molde', description: 'Silicone' }];
       entities.SiteSettings = [{ id: 1, data: { heroTitle: 'Moldes' } }];

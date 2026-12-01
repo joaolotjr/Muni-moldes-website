@@ -117,3 +117,41 @@ export interface Client {
   is_active: boolean;
   sort_order: number;
 }
+
+/** Situação de uma tradução (igual ao backend, em translations/entities). */
+export type TranslationStatus = 'pending' | 'auto' | 'reviewed' | 'stale';
+export type TranslatableType = 'product' | 'collection' | 'news' | 'settings' | 'client';
+
+export const translationStatusLabels: Record<TranslationStatus, string> = {
+  auto: 'A revisar',
+  stale: 'Português mudou',
+  pending: 'Na fila',
+  reviewed: 'Revisada',
+};
+
+export interface Translation {
+  id: string;
+  entity_type: TranslatableType;
+  entity_id: string;
+  field: string;
+  lang: string;
+  /** Texto em português que gerou a tradução. */
+  source_text: string;
+  text: string | null;
+  status: TranslationStatus;
+  last_error: string | null;
+  attempts: number;
+  reviewed_by: string | null;
+  updated_at: string;
+  entity_title: string | null;
+  type_label: string;
+  field_label: string;
+}
+
+export interface TranslationSummary {
+  counts: Record<TranslationStatus, number>;
+  /** Falso enquanto a chave da DeepL não estiver configurada no servidor. */
+  enabled: boolean;
+  usage: { used: number; limit: number } | null;
+  error?: string;
+}

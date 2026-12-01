@@ -1,4 +1,10 @@
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsIn,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import {
   TRANSLATION_STATUSES,
   type TranslationStatus,
@@ -21,4 +27,9 @@ export class ListTranslationsQuery {
   @IsOptional()
   @IsIn(Object.keys(TRANSLATABLE), { message: 'Tipo de conteúdo inválido' })
   type?: TranslatableTypeName;
+
+  /** Traduções de um conteúdo só (usar junto com `type`). */
+  @IsOptional()
+  @Matches(/^[\w-]{1,64}$/, { message: 'Conteúdo inválido' })
+  entity_id?: string;
 }

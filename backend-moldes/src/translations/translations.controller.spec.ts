@@ -35,7 +35,11 @@ describe('TranslationsController', () => {
 
   it('filtro por tipo não libera área sem permissão', async () => {
     await controller.list(user(['products']), { type: 'news' });
-    expect(service.list).toHaveBeenCalledWith({ types: [], status: undefined });
+    expect(service.list).toHaveBeenCalledWith({
+      types: [],
+      status: undefined,
+      entityId: undefined,
+    });
   });
 
   it('resumo junta contagem e consumo', async () => {
