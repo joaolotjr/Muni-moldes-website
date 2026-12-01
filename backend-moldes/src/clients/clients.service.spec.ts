@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { StorageService } from '../storage/storage.service';
 import { ClientsService } from './clients.service';
+import { translationsProvider } from '../translations/translations.mock';
 import { Client } from './entities/client.entity';
 
 describe('ClientsService', () => {
@@ -35,6 +36,7 @@ describe('ClientsService', () => {
         ClientsService,
         { provide: getRepositoryToken(Client), useValue: repository },
         { provide: StorageService, useValue: storage },
+        translationsProvider(),
       ],
     }).compile();
     service = module.get(ClientsService);

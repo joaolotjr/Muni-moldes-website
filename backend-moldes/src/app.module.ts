@@ -14,6 +14,7 @@ import { NewsModule } from './news/news.module';
 import { SettingsModule } from './settings/settings.module';
 import { AuditModule } from './audit/audit.module';
 import { ClientsModule } from './clients/clients.module';
+import { TranslationsModule } from './translations/translations.module';
 import { databaseOptions } from './database/database-options';
 
 @Module({
@@ -40,6 +41,7 @@ import { databaseOptions } from './database/database-options';
     NewsModule,
     SettingsModule,
     StorageModule,
+    TranslationsModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

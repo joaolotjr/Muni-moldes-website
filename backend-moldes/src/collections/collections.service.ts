@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Brackets, DeepPartial } from 'typeorm';
 import { Collection } from './entities/collection.entity';
 import { StorageService } from '../storage/storage.service';
+import { TranslationsService } from '../translations/translations.service';
 import { assertValidSchedule, saveWithClearErrors } from '../common/save-rules';
 import {
   CreateCollectionDto,
@@ -19,6 +20,7 @@ export class CollectionsService {
     @InjectRepository(Collection)
     private collectionsRepository: Repository<Collection>,
     private storage: StorageService,
+    private translations: TranslationsService,
   ) {}
 
   async create(data: CreateCollectionDto): Promise<Collection> {
@@ -28,7 +30,7 @@ export class CollectionsService {
       .createQueryBuilder('collection')
       .select('MAX(collection.sort_order)', 'max')
       .getRawOne<{ max: number | null }>()) ?? { max: null };
-    return saveWithClearErrors(() =>
+    const saved = await saveWithClearErrors(() =>
       this.collectionsRepository.save(
         this.collectionsRepository.create({
           ...(data as DeepPartial<Collection>),
@@ -36,6 +38,8 @@ export class CollectionsService {
         }),
       ),
     );
+    await this.translations.sync('collection', saved.id, saved);
+    return saved;
   }
 
   /** Grava a ordem das categorias: a posição na lista vira a ordem. */
@@ -100,7 +104,9 @@ export class CollectionsService {
     await saveWithClearErrors(() =>
       this.collectionsRepository.update(id, data as DeepPartial<Collection>),
     );
-    return this.findOne(id);
+    const saved = await this.findOne(id);
+    await this.translations.sync('collection', id, saved);
+    return saved;
   }
 
   async remove(id: string): Promise<void> {
@@ -123,6 +129,7 @@ export class CollectionsService {
 
     const cover = collection.cover_url;
     await this.collectionsRepository.remove(collection);
+    await this.translations.remove('collection', id);
     await this.storage.removeByUrl(cover);
   }
 

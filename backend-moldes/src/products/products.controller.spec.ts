@@ -4,10 +4,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AuthUser } from '../auth/permissions';
 import { StorageService } from '../storage/storage.service';
 import { ProductsController } from './products.controller';
+import { translationsProvider } from '../translations/translations.mock';
+import { TranslationsService } from '../translations/translations.service';
 import { ProductsService } from './products.service';
 
 describe('ProductsController', () => {
   let controller: ProductsController;
+  let translations: { overlayProducts: jest.Mock };
   const service = {
     findAll: jest.fn(),
     findOne: jest.fn(),
@@ -26,10 +29,12 @@ describe('ProductsController', () => {
       providers: [
         { provide: ProductsService, useValue: service },
         { provide: StorageService, useValue: storage },
+        translationsProvider(),
       ],
     }).compile();
 
     controller = module.get(ProductsController);
+    translations = module.get(TranslationsService);
   });
 
   const admin: AuthUser = {
@@ -58,6 +63,29 @@ describe('ProductsController', () => {
         [undefined, false],
         [undefined, true],
       ]);
+    });
+  });
+
+  describe('?lang', () => {
+    it('em inglês, devolve a versão traduzida', async () => {
+      service.findAll.mockResolvedValue([{ id: 'p1', name: 'Molde' }]);
+      translations.overlayProducts.mockResolvedValueOnce([
+        { id: 'p1', name: 'Mold' },
+      ]);
+      expect(
+        await controller.findAll(undefined, undefined, undefined, 'en'),
+      ).toEqual([{ id: 'p1', name: 'Mold' }]);
+      expect(translations.overlayProducts).toHaveBeenCalledWith(
+        [{ id: 'p1', name: 'Molde' }],
+        'en',
+      );
+    });
+
+    it('em português ou língua desconhecida, devolve como está gravado', async () => {
+      service.findAll.mockResolvedValue([{ id: 'p1', name: 'Molde' }]);
+      await controller.findAll(undefined, undefined, undefined, 'pt');
+      await controller.findAll(undefined, undefined, undefined, 'xx');
+      expect(translations.overlayProducts).not.toHaveBeenCalled();
     });
   });
 

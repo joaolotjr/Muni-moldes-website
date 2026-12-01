@@ -4,6 +4,7 @@ import { StorageService } from '../storage/storage.service';
 import { UsersService } from '../users/users.service';
 import { SaveNewsDto } from './dto/save-news.dto';
 import { NewsController } from './news.controller';
+import { translationsProvider } from '../translations/translations.mock';
 import { NewsService } from './news.service';
 
 const dto: SaveNewsDto = {
@@ -39,6 +40,7 @@ describe('NewsController', () => {
         { provide: NewsService, useValue: service },
         { provide: UsersService, useValue: usersService },
         { provide: StorageService, useValue: storage },
+        translationsProvider(),
       ],
     }).compile();
 

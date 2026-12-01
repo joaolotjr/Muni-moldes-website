@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UpdateSettingsDto } from './dto/update-settings.dto';
 import { SiteSettings } from './entities/site-settings.entity';
+import { TranslationsService } from '../translations/translations.service';
+import { SETTINGS_ENTITY_ID } from '../translations/translatable';
 
 const SETTINGS_ID = 1;
 
@@ -11,6 +13,7 @@ export class SettingsService {
   constructor(
     @InjectRepository(SiteSettings)
     private settingsRepository: Repository<SiteSettings>,
+    private translations: TranslationsService,
   ) {}
 
   /** O que foi alterado no painel. Objeto vazio enquanto ninguém salvou nada. */
@@ -30,6 +33,7 @@ export class SettingsService {
     }
     const data = { ...current, ...changes };
     await this.settingsRepository.save({ id: SETTINGS_ID, data });
+    await this.translations.sync('settings', SETTINGS_ENTITY_ID, data);
     return data;
   }
 }

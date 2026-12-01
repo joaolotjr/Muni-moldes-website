@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AuthUser } from '../auth/permissions';
 import { CollectionsController } from './collections.controller';
 import { CollectionsService } from './collections.service';
+import { translationsProvider } from '../translations/translations.mock';
 import { StorageService } from '../storage/storage.service';
 
 describe('CollectionsController', () => {
@@ -26,6 +27,7 @@ describe('CollectionsController', () => {
       providers: [
         { provide: CollectionsService, useValue: service },
         { provide: StorageService, useValue: storage },
+        translationsProvider(),
       ],
     }).compile();
 

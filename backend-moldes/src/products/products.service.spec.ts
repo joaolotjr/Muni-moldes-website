@@ -5,6 +5,7 @@ import { Collection } from '../collections/entities/collection.entity';
 import { StorageService } from '../storage/storage.service';
 import { ProductImage } from './entities/product-image.entity';
 import { Product } from './entities/product.entity';
+import { translationsProvider } from '../translations/translations.mock';
 import { ProductsService } from './products.service';
 
 describe('ProductsService', () => {
@@ -58,6 +59,7 @@ describe('ProductsService', () => {
         { provide: getRepositoryToken(ProductImage), useValue: images },
         { provide: getRepositoryToken(Collection), useValue: collections },
         { provide: StorageService, useValue: storage },
+        translationsProvider(),
       ],
     }).compile();
 

@@ -4,6 +4,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { StorageService } from '../storage/storage.service';
 import { SaveNewsDto } from './dto/save-news.dto';
 import { NewsPost } from './entities/news-post.entity';
+import { translationsProvider } from '../translations/translations.mock';
 import { NewsService, slugify } from './news.service';
 
 const dto = (overrides: Partial<SaveNewsDto> = {}): SaveNewsDto => ({
@@ -51,6 +52,7 @@ describe('NewsService', () => {
         NewsService,
         { provide: getRepositoryToken(NewsPost), useValue: repository },
         { provide: StorageService, useValue: storage },
+        translationsProvider(),
       ],
     }).compile();
 

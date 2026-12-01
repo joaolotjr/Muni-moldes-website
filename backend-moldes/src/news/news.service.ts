@@ -6,6 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { StorageService } from '../storage/storage.service';
+import { TranslationsService } from '../translations/translations.service';
 import { SaveNewsDto } from './dto/save-news.dto';
 import { NewsPost } from './entities/news-post.entity';
 
@@ -27,6 +28,7 @@ export class NewsService {
     @InjectRepository(NewsPost)
     private newsRepository: Repository<NewsPost>,
     private storage: StorageService,
+    private translations: TranslationsService,
   ) {}
 
   /** Listagem do site: só publicadas, mais recentes primeiro, sem o texto completo. */
@@ -74,18 +76,23 @@ export class NewsService {
       published_at: null,
     });
     await this.apply(post, dto);
-    return this.newsRepository.save(post);
+    const saved = await this.newsRepository.save(post);
+    await this.translations.sync('news', saved.id, saved);
+    return saved;
   }
 
   async update(id: string, dto: SaveNewsDto): Promise<NewsPost> {
     const post = await this.findOneForAdmin(id);
     await this.apply(post, dto);
-    return this.newsRepository.save(post);
+    const saved = await this.newsRepository.save(post);
+    await this.translations.sync('news', saved.id, saved);
+    return saved;
   }
 
   async remove(id: string): Promise<void> {
     const post = await this.findOneForAdmin(id);
     await this.newsRepository.delete(id);
+    await this.translations.remove('news', id);
     await this.storage.removeByUrl(post.cover_image_url);
   }
 

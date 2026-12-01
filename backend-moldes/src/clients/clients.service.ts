@@ -6,6 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { DeepPartial, Repository } from 'typeorm';
 import { StorageService } from '../storage/storage.service';
+import { TranslationsService } from '../translations/translations.service';
 import { CreateClientDto, UpdateClientDto } from './dto/save-client.dto';
 import { Client } from './entities/client.entity';
 
@@ -15,6 +16,7 @@ export class ClientsService {
     @InjectRepository(Client)
     private readonly clientsRepository: Repository<Client>,
     private readonly storage: StorageService,
+    private readonly translations: TranslationsService,
   ) {}
 
   /** Na ordem definida no painel. No site, só os ativos. */
@@ -37,24 +39,29 @@ export class ClientsService {
       .createQueryBuilder('client')
       .select('MAX(client.sort_order)', 'max')
       .getRawOne<{ max: number | null }>()) ?? { max: null };
-    return this.clientsRepository.save(
+    const saved = await this.clientsRepository.save(
       this.clientsRepository.create({
         ...(data as DeepPartial<Client>),
         sort_order: (max ?? -1) + 1,
       }),
     );
+    await this.translations.sync('client', saved.id, saved);
+    return saved;
   }
 
   async update(id: string, data: UpdateClientDto): Promise<Client> {
     const client = await this.findOne(id);
-    return this.clientsRepository.save(
+    const saved = await this.clientsRepository.save(
       this.clientsRepository.merge(client, data as DeepPartial<Client>),
     );
+    await this.translations.sync('client', id, saved);
+    return saved;
   }
 
   async remove(id: string): Promise<void> {
     const client = await this.findOne(id);
     await this.clientsRepository.remove(client);
+    await this.translations.remove('client', id);
     await this.storage.removeByUrl(client.logo_url);
   }
 

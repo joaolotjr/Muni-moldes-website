@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { SiteSettings } from './entities/site-settings.entity';
+import { translationsProvider } from '../translations/translations.mock';
 import { SettingsService } from './settings.service';
 
 describe('SettingsService', () => {
@@ -14,6 +15,7 @@ describe('SettingsService', () => {
       providers: [
         SettingsService,
         { provide: getRepositoryToken(SiteSettings), useValue: repository },
+        translationsProvider(),
       ],
     }).compile();
 
