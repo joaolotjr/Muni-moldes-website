@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Quote } from 'lucide-react';
 import { api, API_URL } from '../../services/api';
+import { useI18n } from '../../i18n/I18nContext';
 import type { Client } from '../../types';
 
 /** Quantos depoimentos aparecem na home, no máximo. */
 const MAX_TESTIMONIALS = 2;
 
-function sectionTitle(clients: Client[]) {
+function sectionTitle(clients: Client[], titles: { both: string; partners: string; clients: string }) {
   const hasClients = clients.some((client) => client.type === 'client');
   const hasPartners = clients.some((client) => client.type === 'partner');
-  if (hasClients && hasPartners) return 'Clientes e parceiros';
-  return hasPartners ? 'Nossos parceiros' : 'Nossos clientes';
+  if (hasClients && hasPartners) return titles.both;
+  return hasPartners ? titles.partners : titles.clients;
 }
 
 /** Um logo (ou, sem ele, o nome) com o link do cliente quando houver. */
@@ -50,6 +51,7 @@ function ClientMark({ client }: { client: Client }) {
  */
 export function ClientsSection() {
   const [clients, setClients] = useState<Client[]>([]);
+  const { m } = useI18n();
 
   useEffect(() => {
     api
@@ -65,7 +67,7 @@ export function ClientsSection() {
   return (
     <section className="container-page py-14 sm:py-24" aria-labelledby="clients-title">
       <div className="text-center">
-        <h2 id="clients-title" className="heading-2">{sectionTitle(clients)}</h2>
+        <h2 id="clients-title" className="heading-2">{sectionTitle(clients, m.clients)}</h2>
         <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-primary-soft" />
       </div>
 

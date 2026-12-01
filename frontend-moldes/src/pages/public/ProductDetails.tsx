@@ -9,11 +9,13 @@ import type { Product } from '../../types';
 import { collectionsOf, secondaryCollectionsOf } from '../../utils/products';
 import { useQuote } from '../../contexts/QuoteContext';
 import { useToast } from '../../contexts/ToastContext';
+import { useI18n } from '../../i18n/I18nContext';
 import { clampQuantity, MAX_QUANTITY } from '../../utils/quote';
 
 export function ProductDetails() {
   const { slug } = useParams();
   const site = useSite();
+  const { m, lp } = useI18n();
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,28 +78,26 @@ export function ProductDetails() {
   if (!product) {
     return (
       <div className="container-page flex flex-1 flex-col items-start justify-center py-20">
-        <p className="eyebrow">Catálogo</p>
-        <h1 className="heading-1 mt-3">Molde não encontrado</h1>
-        <p className="mt-4 max-w-md text-ink-soft">
-          Este molde não existe ou saiu do catálogo. Veja os modelos disponíveis.
-        </p>
-        <Link to="/catalogo" className="btn btn-primary mt-8">
+        <p className="eyebrow">{m.catalog.eyebrow}</p>
+        <h1 className="heading-1 mt-3">{m.product.notFoundTitle}</h1>
+        <p className="mt-4 max-w-md text-ink-soft">{m.product.notFoundText}</p>
+        <Link to={lp('/catalogo')} className="btn btn-primary mt-8">
           <ArrowLeft className="h-4 w-4" />
-          Voltar ao catálogo
+          {m.common.backToCatalog}
         </Link>
       </div>
     );
   }
 
   const specs = [
-    { label: 'Código', value: product.code },
-    { label: 'Linha', value: product.collection?.name },
-    { label: 'Dimensões', value: product.dimensions },
-    { label: 'Cavidades', value: product.cavities ? String(product.cavities) : null },
-    { label: 'Peso da peça pronta', value: product.piece_weight },
-    { label: 'Material', value: product.material },
-    { label: 'Peso do molde', value: product.final_weight ? `${product.final_weight} (aprox.)` : null },
-    { label: 'Pedido mínimo', value: product.min_order ? `${product.min_order} unidades` : null },
+    { label: m.product.specs.code, value: product.code },
+    { label: m.product.specs.line, value: product.collection?.name },
+    { label: m.product.specs.dimensions, value: product.dimensions },
+    { label: m.product.specs.cavities, value: product.cavities ? String(product.cavities) : null },
+    { label: m.product.specs.pieceWeight, value: product.piece_weight },
+    { label: m.product.specs.material, value: product.material },
+    { label: m.product.specs.moldWeight, value: product.final_weight ? m.product.approx(product.final_weight) : null },
+    { label: m.product.specs.minOrder, value: product.min_order ? m.common.units(product.min_order) : null },
   ].filter((spec) => spec.value);
   const alsoIn = secondaryCollectionsOf(product);
   const inList = has(product.id);
@@ -110,13 +110,13 @@ export function ProductDetails() {
     <div className="container-page flex-1 pb-14 pt-6 sm:pb-24 sm:pt-10 lg:pt-16">
       <nav
         className="mb-6 flex flex-wrap gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-[0.12em] text-outline lg:mb-12"
-        aria-label="Você está em"
+        aria-label={m.product.breadcrumb}
       >
-        <Link to="/catalogo" className="hover:text-primary">Catálogo</Link>
+        <Link to={lp('/catalogo')} className="hover:text-primary">{m.nav.catalog}</Link>
         {product.collection && (
           <>
             <span>/</span>
-            <Link to={`/catalogo?colecao=${product.collection.slug}`} className="hover:text-primary">
+            <Link to={lp(`/catalogo?colecao=${product.collection.slug}`)} className="hover:text-primary">
               {product.collection.name}
             </Link>
           </>
@@ -134,7 +134,7 @@ export function ProductDetails() {
             ) : (
               <div className="flex flex-col items-center gap-2 text-outline/60">
                 <ImageOff className="h-8 w-8" strokeWidth={1.5} />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">Foto em breve</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">{m.common.photoSoon}</span>
               </div>
             )}
           </div>
@@ -146,7 +146,7 @@ export function ProductDetails() {
                   key={img.id}
                   type="button"
                   onClick={() => setActiveImage(img.image_url)}
-                  aria-label={`Ver foto ${index + 1}`}
+                  aria-label={m.product.viewPhoto(index + 1)}
                   aria-pressed={activeImage === img.image_url}
                   className={`aspect-square overflow-hidden rounded-xl bg-white shadow-soft ring-2 ring-offset-2 ring-offset-surface transition ${
                     activeImage === img.image_url ? 'ring-primary' : 'ring-transparent hover:opacity-90'
@@ -172,7 +172,7 @@ export function ProductDetails() {
 
           {specs.length > 0 && (
             <div className="mt-8">
-              <h2 className="heading-3 border-b border-line pb-2">Especificações técnicas</h2>
+              <h2 className="heading-3 border-b border-line pb-2">{m.product.specsTitle}</h2>
               <dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-5">
                 {specs.map((spec) => (
                   <div key={spec.label}>
@@ -186,11 +186,11 @@ export function ProductDetails() {
 
           {alsoIn.length > 0 && (
             <p className="mt-6 text-sm text-ink-soft">
-              Também em:{' '}
+              {m.product.alsoIn}{' '}
               {alsoIn.map((collection, index) => (
                 <span key={collection.id}>
                   {index > 0 && ', '}
-                  <Link to={`/catalogo?colecao=${collection.slug}`} className="font-semibold text-primary hover:underline">
+                  <Link to={lp(`/catalogo?colecao=${collection.slug}`)} className="font-semibold text-primary hover:underline">
                     {collection.name}
                   </Link>
                 </span>
@@ -199,7 +199,7 @@ export function ProductDetails() {
           )}
 
           <div className="mt-8 border-t border-line pt-8">
-            <label htmlFor="quote-quantity" className="field-label">Quantidade</label>
+            <label htmlFor="quote-quantity" className="field-label">{m.product.quantity}</label>
             <div className="flex gap-3">
               <input
                 id="quote-quantity"
@@ -216,20 +216,20 @@ export function ProductDetails() {
                 type="button"
                 onClick={() => {
                   add(product, clampQuantity(Number(quantity)));
-                  showToast(inList ? 'Quantidade atualizada na lista.' : 'Molde adicionado à lista de orçamento.', 'success');
+                  showToast(inList ? m.product.updated : m.product.added, 'success');
                 }}
                 className="btn btn-primary flex-1"
               >
                 <ClipboardList className="h-5 w-5" />
-                {inList ? 'Atualizar na lista' : 'Adicionar à lista'}
+                {inList ? m.product.updateInList : m.product.addToList}
               </button>
             </div>
             {product.min_order && Number(quantity) < product.min_order && (
-              <p className="mt-2 text-sm text-[#8a5300]">Pedido mínimo deste molde: {product.min_order} unidades.</p>
+              <p className="mt-2 text-sm text-[#8a5300]">{m.common.minOrder(product.min_order)}</p>
             )}
             {inList && (
-              <Link to="/orcamento" className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline">
-                Ver lista de orçamento ({count} {count === 1 ? 'modelo' : 'modelos'})
+              <Link to={lp('/orcamento')} className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+                {m.product.viewList(count)}
               </Link>
             )}
             <a
@@ -239,14 +239,12 @@ export function ProductDetails() {
               className="btn btn-outline mt-4 w-full"
             >
               <WhatsAppIcon className="h-5 w-5" />
-              Orçamento só deste molde
+              {m.product.quoteOnly}
             </a>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-              Vai pedir vários modelos? Adicione cada um à lista e envie tudo de uma vez pelo WhatsApp.
-            </p>
-            <Link to="/catalogo" className="btn btn-secondary mt-4 w-full">
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">{m.product.multiHint}</p>
+            <Link to={lp('/catalogo')} className="btn btn-secondary mt-4 w-full">
               <ArrowLeft className="h-4 w-4" />
-              Voltar ao catálogo
+              {m.common.backToCatalog}
             </Link>
           </div>
         </div>
@@ -256,14 +254,14 @@ export function ProductDetails() {
         <section className="mt-16 lg:mt-32">
           <div className="flex items-end justify-between gap-6">
             <div>
-              <h2 className="heading-2">Moldes relacionados</h2>
-              <p className="mt-2 text-ink-soft">Da mesma linha e linhas relacionadas</p>
+              <h2 className="heading-2">{m.product.relatedTitle}</h2>
+              <p className="mt-2 text-ink-soft">{m.product.relatedText}</p>
             </div>
             <Link
-              to={`/catalogo?colecao=${product.collection.slug}`}
+              to={lp(`/catalogo?colecao=${product.collection.slug}`)}
               className="hidden shrink-0 border-b border-primary pb-1 text-[13px] font-semibold uppercase tracking-[0.08em] text-primary sm:block"
             >
-              Ver toda a linha
+              {m.product.viewLine}
             </Link>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-6 lg:grid-cols-4 lg:gap-8">

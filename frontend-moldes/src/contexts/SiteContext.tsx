@@ -1,8 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../services/api';
 import { buildSite, mergeSettings, type Site, type SiteSettings } from '../config/site';
+import { useI18n } from '../i18n/I18nContext';
+import type { Lang } from '../i18n/paths';
 
-const CACHE_KEY = 'site_settings';
+/** Uma cópia por língua: o inglês vem traduzido pela API. */
+const cacheKey = (lang: Lang) => (lang === 'pt' ? 'site_settings' : `site_settings_${lang}`);
 
 interface SiteContextType {
   site: Site;
@@ -15,9 +18,9 @@ interface SiteContextType {
 
 const SiteContext = createContext<SiteContextType | undefined>(undefined);
 
-function readCache(): unknown {
+function readCache(lang: Lang): unknown {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
+    const raw = localStorage.getItem(cacheKey(lang));
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -29,20 +32,28 @@ function readCache(): unknown {
  * no navegador, então nas visitas seguintes a página abre na hora e é atualizada em seguida.
  */
 export function SiteProvider({ children }: { children: ReactNode }) {
-  const [cached] = useState(readCache);
-  const [settings, setSettings] = useState<SiteSettings>(() => mergeSettings(cached));
-  const [ready, setReady] = useState(cached !== null);
+  const { lang } = useI18n();
+  // O que veio do banco (ou do cache) para a língua atual; os padrões entram no merge.
+  const [stored, setStored] = useState<{ lang: Lang; data: unknown }>(() => ({ lang, data: readCache(lang) }));
+  const [ready, setReady] = useState(stored.data !== null);
 
-  const applySettings = useCallback((stored: unknown) => {
-    setSettings(mergeSettings(stored));
-    try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify(stored));
-    } catch {
-      // Sem espaço ou navegação privada: segue sem guardar.
-    }
-  }, []);
+  // Trocou de língua: usa o cache da outra língua até a resposta chegar.
+  if (stored.lang !== lang) setStored({ lang, data: readCache(lang) });
+
+  const applySettings = useCallback(
+    (data: unknown) => {
+      setStored({ lang, data });
+      try {
+        localStorage.setItem(cacheKey(lang), JSON.stringify(data));
+      } catch {
+        // Sem espaço ou navegação privada: segue sem guardar.
+      }
+    },
+    [lang],
+  );
 
   useEffect(() => {
+    // A língua vai no endereço da página; o cliente da API acrescenta ?lang=en.
     api
       .get('/settings')
       .then((res) => applySettings(res.data))
@@ -51,9 +62,10 @@ export function SiteProvider({ children }: { children: ReactNode }) {
       .finally(() => setReady(true));
   }, [applySettings]);
 
+  const settings = useMemo(() => mergeSettings(stored.data, lang), [stored, lang]);
   const value = useMemo(
-    () => ({ site: buildSite(settings), settings, ready, applySettings }),
-    [settings, ready, applySettings],
+    () => ({ site: buildSite(settings, lang), settings, ready, applySettings }),
+    [settings, lang, ready, applySettings],
   );
 
   return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;

@@ -30,27 +30,40 @@ import { QuoteList } from './pages/public/QuoteList';
 import { ClientsList } from './pages/admin/ClientsList';
 import { TranslationsReview } from './pages/admin/TranslationsReview';
 import { EntityTranslation } from './pages/admin/EntityTranslation';
+import { I18nProvider } from './i18n/I18nContext';
+import { SEGMENTS, type Lang } from './i18n/paths';
 import { ClientForm } from './pages/admin/ClientForm';
+
+/** Páginas do site público. Em inglês, o primeiro trecho do endereço é traduzido (i18n/paths.ts). */
+function publicPages(lang: Lang) {
+  const seg = (pt: string) => (lang === 'en' ? SEGMENTS[pt] : pt);
+  return (
+    <>
+      <Route index element={<Home />} />
+      <Route path={seg('catalogo')} element={<Catalog />} />
+      <Route path={`${seg('molde')}/:slug`} element={<ProductDetails />} />
+      <Route path={seg('sobre')} element={<About />} />
+      <Route path={seg('noticias')} element={<News />} />
+      <Route path={`${seg('noticias')}/:slug`} element={<NewsArticle />} />
+      <Route path={seg('contato')} element={<Contact />} />
+      <Route path={seg('orcamento')} element={<QuoteList />} />
+    </>
+  );
+}
 
 export default function App() {
   return (
+    <BrowserRouter>
+    <I18nProvider>
     <SiteProvider>
     <QuoteProvider>
     <ToastProvider>
       <ConfirmProvider>
-        <BrowserRouter>
           <Routes>
-            {/* Public Area */}
-            <Route path="/" element={<PublicLayout />}>
-              <Route index element={<Home />} />
-              <Route path="catalogo" element={<Catalog />} />
-              <Route path="molde/:slug" element={<ProductDetails />} />
-              <Route path="sobre" element={<About />} />
-              <Route path="noticias" element={<News />} />
-              <Route path="noticias/:slug" element={<NewsArticle />} />
-              <Route path="contato" element={<Contact />} />
-              <Route path="orcamento" element={<QuoteList />} />
-            </Route>
+            {/* Site público: português na raiz, inglês em /en */}
+            <Route path="/" element={<PublicLayout />}>{publicPages('pt')}</Route>
+            <Route path="/en" element={<PublicLayout />}>{publicPages('en')}</Route>
+            <Route path="/en/*" element={<Navigate to="/en" replace />} />
             
             {/* Admin Login */}
             <Route path="/admin/login" element={<Login />} />
@@ -83,10 +96,11 @@ export default function App() {
             {/* Catch all */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </BrowserRouter>
       </ConfirmProvider>
     </ToastProvider>
     </QuoteProvider>
     </SiteProvider>
+    </I18nProvider>
+    </BrowserRouter>
   );
 }

@@ -1,17 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Clock, Mail, MapPin, Send } from 'lucide-react';
+import { Clock, Globe, Mail, MapPin, Send } from 'lucide-react';
 import { PageHeader } from '../../components/public/PageHeader';
 import { InstagramIcon } from '../../components/icons/InstagramIcon';
 import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
+import { useI18n } from '../../i18n/I18nContext';
 import { useSite } from '../../contexts/SiteContext';
-
-const subjects = [
-  'Orçamento para atacado ou revenda',
-  'Dúvida sobre um molde',
-  'Molde personalizado',
-  'Pedido em andamento',
-  'Outro assunto',
-];
 
 function Channel({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
@@ -29,6 +22,9 @@ function Channel({ icon, label, children }: { icon: ReactNode; label: string; ch
 
 export function Contact() {
   const site = useSite();
+  const { m } = useI18n();
+  const t = m.contact;
+  const subjects = t.subjects;
   const [form, setForm] = useState({ name: '', company: '', city: '', subject: subjects[0], message: '' });
 
   const update = (field: keyof typeof form) => (
@@ -38,26 +34,27 @@ export function Contact() {
   // O formulário monta a mensagem e abre a conversa no WhatsApp da fábrica.
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const lines = [`Olá! Meu nome é ${form.name}.`];
-    if (form.company) lines.push(`Empresa: ${form.company}`);
-    if (form.city) lines.push(`Cidade: ${form.city}`);
-    lines.push(`Assunto: ${form.subject}`, '', form.message);
+    const w = t.whatsapp;
+    const lines = [w.greeting(form.name)];
+    if (form.company) lines.push(`${w.company}: ${form.company}`);
+    if (form.city) lines.push(`${w.city}: ${form.city}`);
+    lines.push(`${w.subject}: ${form.subject}`, '', form.message);
     window.open(site.whatsappLink(lines.join('\n')), '_blank', 'noopener');
   };
 
   return (
     <div className="flex-1">
-      <PageHeader eyebrow="Contato" title="Fale com a fábrica">
-        Orçamentos, dúvidas sobre moldes e pedidos em quantidade. O atendimento é feito pelo WhatsApp.
+      <PageHeader eyebrow={t.eyebrow} title={t.title}>
+        {t.text}
       </PageHeader>
 
       <section className="container-page grid items-start gap-6 pb-16 sm:pb-24 lg:grid-cols-12 lg:gap-16">
         {/* No celular os canais vêm primeiro: o WhatsApp é o caminho mais curto */}
         <div className="rounded-2xl border border-line-soft bg-surface-low p-6 sm:p-10 lg:order-2 lg:col-span-5">
-          <h2 className="heading-3">Canais de atendimento</h2>
+          <h2 className="heading-3">{t.channels}</h2>
           <div className="mt-6 space-y-6">
             {site.email && (
-              <Channel icon={<Mail className="h-5 w-5" />} label="E-mail">
+              <Channel icon={<Mail className="h-5 w-5" />} label={m.footer.email}>
                 <a href={`mailto:${site.email}`} className="break-all hover:text-primary">{site.email}</a>
               </Channel>
             )}
@@ -69,12 +66,12 @@ export function Contact() {
               </Channel>
             )}
             {site.businessHours && (
-              <Channel icon={<Clock className="h-5 w-5" />} label="Horário">
+              <Channel icon={<Clock className="h-5 w-5" />} label={t.hours}>
                 <p>{site.businessHours}</p>
               </Channel>
             )}
             {site.addressLines.length > 0 && (
-              <Channel icon={<MapPin className="h-5 w-5" />} label="Fábrica">
+              <Channel icon={<MapPin className="h-5 w-5" />} label={t.factory}>
                 <p className="leading-relaxed">
                   {site.addressLines.map((line) => (
                     <span key={line} className="block">{line}</span>
@@ -91,32 +88,39 @@ export function Contact() {
               className="btn btn-whatsapp w-full py-4"
             >
               <WhatsAppIcon className="h-5 w-5" />
-              Falar no WhatsApp · {site.phoneDisplay}
+              {t.talkWhatsApp} · {site.phoneDisplay}
             </a>
           </div>
+          {t.international && (
+            <div className="mt-6 flex gap-4 rounded-xl bg-white p-5">
+              <Globe className="mt-0.5 h-5 w-5 shrink-0 text-secondary" />
+              <div>
+                <h3 className="font-semibold">{t.international.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">{t.international.text}</p>
+              </div>
+            </div>
+          )}
         </div>
 
         <form onSubmit={handleSubmit} className="card p-6 sm:p-10 lg:order-1 lg:col-span-7">
-          <h2 className="heading-3">Envie sua solicitação</h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-            Preencha os dados e a conversa abre no WhatsApp com a mensagem pronta.
-          </p>
+          <h2 className="heading-3">{t.formTitle}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t.formText}</p>
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-6">
             <div>
-              <label htmlFor="name" className="field-label">Nome</label>
-              <input id="name" type="text" required value={form.name} onChange={update('name')} className="field" autoComplete="name" placeholder="Seu nome" />
+              <label htmlFor="name" className="field-label">{t.name}</label>
+              <input id="name" type="text" required value={form.name} onChange={update('name')} className="field" autoComplete="name" placeholder={t.namePlaceholder} />
             </div>
             <div>
-              <label htmlFor="company" className="field-label">Empresa <span className="font-normal normal-case tracking-normal text-ink-soft">(opcional)</span></label>
+              <label htmlFor="company" className="field-label">{t.company} <span className="font-normal normal-case tracking-normal text-ink-soft">{m.common.optional}</span></label>
               <input id="company" type="text" value={form.company} onChange={update('company')} className="field" autoComplete="organization" />
             </div>
             <div>
-              <label htmlFor="city" className="field-label">Cidade e estado <span className="font-normal normal-case tracking-normal text-ink-soft">(opcional)</span></label>
+              <label htmlFor="city" className="field-label">{t.city} <span className="font-normal normal-case tracking-normal text-ink-soft">{m.common.optional}</span></label>
               <input id="city" type="text" value={form.city} onChange={update('city')} className="field" autoComplete="address-level2" />
             </div>
             <div>
-              <label htmlFor="subject" className="field-label">Assunto</label>
+              <label htmlFor="subject" className="field-label">{t.subject}</label>
               <select id="subject" value={form.subject} onChange={update('subject')} className="field">
                 {subjects.map((subject) => (
                   <option key={subject}>{subject}</option>
@@ -124,21 +128,21 @@ export function Contact() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="message" className="field-label">Mensagem</label>
+              <label htmlFor="message" className="field-label">{t.message}</label>
               <textarea
                 id="message"
                 rows={6}
                 required
                 value={form.message}
                 onChange={update('message')}
-                placeholder="Quais moldes e quantidades você precisa?"
+                placeholder={t.messagePlaceholder}
                 className="field resize-y"
               />
             </div>
           </div>
 
           <button type="submit" className="btn btn-primary mt-6 w-full sm:w-auto sm:px-10">
-            Enviar pelo WhatsApp
+            {m.common.sendWhatsApp}
             <Send className="h-4 w-4" />
           </button>
         </form>

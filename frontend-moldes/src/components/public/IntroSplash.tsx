@@ -1,5 +1,6 @@
 import { useEffect, useState, type AnimationEvent, type CSSProperties } from 'react';
 import { siteName } from '../../config/site';
+import { useI18n } from '../../i18n/I18nContext';
 import { INTRO_MS, markIntroSeen } from '../../utils/intro';
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
@@ -10,6 +11,7 @@ const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
  */
 export function IntroSplash({ onDone }: { onDone: () => void }) {
   const [skipping, setSkipping] = useState(false);
+  const { m } = useI18n();
 
   useEffect(() => {
     markIntroSeen();
@@ -63,7 +65,7 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
           className="intro-step mt-4 text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-soft"
           style={delay(900)}
         >
-          Fábrica de moldes
+          {m.intro.tagline}
         </p>
       </div>
     </div>

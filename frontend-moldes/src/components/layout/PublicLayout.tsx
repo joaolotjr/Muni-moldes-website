@@ -5,22 +5,19 @@ import { InstagramIcon } from '../icons/InstagramIcon';
 import { WhatsAppIcon } from '../icons/WhatsAppIcon';
 import { useSiteContext } from '../../contexts/SiteContext';
 import { useQuote } from '../../contexts/QuoteContext';
+import { useI18n } from '../../i18n/I18nContext';
+import { LANGS } from '../../i18n/paths';
 
-const navItems = [
-  { to: '/', label: 'Início', end: true },
-  { to: '/catalogo', label: 'Catálogo', end: false },
-  { to: '/sobre', label: 'Sobre nós', end: false },
-  { to: '/noticias', label: 'Notícias', end: false },
-  { to: '/contato', label: 'Contato', end: false },
-];
+const HINT_KEY = 'muni_lang_hint_closed';
 
 /** Atalho para a lista de orçamento, com a quantidade de modelos escolhidos. */
 function QuoteListLink({ count }: { count: number }) {
+  const { m, lp } = useI18n();
   return (
     <Link
-      to="/orcamento"
-      aria-label={count ? `Lista de orçamento: ${count} ${count === 1 ? 'modelo' : 'modelos'}` : 'Lista de orçamento'}
-      title="Lista de orçamento"
+      to={lp('/orcamento')}
+      aria-label={count ? m.quoteList.labelWithCount(count) : m.quoteList.label}
+      title={m.quoteList.label}
       className="relative flex h-11 w-11 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-surface-mid hover:text-primary"
     >
       <ClipboardList className="h-6 w-6" />
@@ -33,9 +30,85 @@ function QuoteListLink({ count }: { count: number }) {
   );
 }
 
+/** Seletor PT | EN: leva para a mesma página na outra língua. */
+function LangSwitch({ onNavigate }: { onNavigate?: () => void }) {
+  const { lang, m, switchTo } = useI18n();
+  return (
+    <div className="flex items-center rounded-full border border-line text-xs font-semibold" role="group" aria-label={m.lang.label}>
+      {LANGS.map((l) => (
+        <Link
+          key={l}
+          to={switchTo(l)}
+          onClick={onNavigate}
+          lang={l === 'en' ? 'en' : 'pt-BR'}
+          hrefLang={l === 'en' ? 'en' : 'pt-BR'}
+          aria-current={lang === l ? 'true' : undefined}
+          title={m.lang[l]}
+          className={`flex h-9 min-w-11 items-center justify-center rounded-full px-3 tracking-[0.08em] transition-colors ${
+            lang === l ? 'bg-primary text-white' : 'text-ink-soft hover:text-primary'
+          }`}
+        >
+          {l.toUpperCase()}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** Ler a preferência guardada sem quebrar em navegação privada. */
+function hintClosed(): boolean {
+  try {
+    return localStorage.getItem(HINT_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Aviso discreto na versão em português para quem tem o navegador em outra
+ * língua. Não redireciona sozinho: isso atrapalharia o Google e quem quer o português.
+ */
+function LangHint() {
+  const { lang, switchTo, m } = useI18n();
+  const [closed, setClosed] = useState(hintClosed);
+  const browser = (navigator.languages?.[0] ?? navigator.language ?? 'pt').toLowerCase();
+  if (lang !== 'pt' || closed || browser.startsWith('pt')) return null;
+  const close = () => {
+    setClosed(true);
+    try {
+      localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      // Sem armazenamento: o aviso volta na próxima visita.
+    }
+  };
+  return (
+    <div lang="en" className="border-b border-line-soft bg-secondary-soft/60 text-sm text-secondary-dark">
+      <div className="container-page flex items-center justify-between gap-3 py-2">
+        <p>{m.lang.hint}</p>
+        <div className="flex shrink-0 items-center gap-1">
+          <Link to={switchTo('en')} onClick={close} className="min-h-11 content-center px-2 font-semibold underline underline-offset-4">
+            {m.lang.hintAction}
+          </Link>
+          <button type="button" onClick={close} aria-label={m.lang.hintClose} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/60">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { lang, m, lp } = useI18n();
+  const navItems = [
+    { to: lp('/'), label: m.nav.home, end: true },
+    { to: lp('/catalogo'), label: m.nav.catalog, end: false },
+    { to: lp('/sobre'), label: m.nav.about, end: false },
+    { to: lp('/noticias'), label: m.nav.news, end: false },
+    { to: lp('/contato'), label: m.nav.contact, end: false },
+  ];
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -52,16 +125,17 @@ export function PublicLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-surface font-sans text-ink selection:bg-primary-soft selection:text-primary-dark">
+      <LangHint />
       <header className="sticky top-0 z-40 border-b border-line-soft bg-surface shadow-soft">
         <div className="container-page flex h-16 items-center justify-between gap-4 md:h-20">
-          <Link to="/" className="flex min-w-0 items-center gap-3">
+          <Link to={lp('/')} className="flex min-w-0 items-center gap-3">
             <img src="/logo.png" alt="" className="h-10 w-10 shrink-0 md:h-11 md:w-11" />
             <span className="truncate text-base font-bold uppercase tracking-[0.18em] md:text-xl">
               {site.name}
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-8 md:flex lg:gap-10" aria-label="Principal">
+          <nav className="hidden items-center gap-8 md:flex lg:gap-10" aria-label={m.nav.main}>
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -81,6 +155,7 @@ export function PublicLayout() {
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
+            <LangSwitch />
             <QuoteListLink count={quoteCount} />
             <a
               href={quoteUrl}
@@ -88,7 +163,7 @@ export function PublicLayout() {
               rel="noopener noreferrer"
               className="btn btn-primary min-h-11 py-2.5"
             >
-              Solicitar orçamento
+              {m.common.requestQuote}
             </a>
           </div>
 
@@ -99,7 +174,7 @@ export function PublicLayout() {
               href={quoteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Solicitar orçamento pelo WhatsApp"
+              aria-label={m.common.requestQuoteWhatsApp}
               className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white"
             >
               <WhatsAppIcon className="h-5 w-5" />
@@ -108,7 +183,7 @@ export function PublicLayout() {
               type="button"
               className="-mr-2 flex h-11 w-11 items-center justify-center rounded-lg"
               onClick={() => setMobileMenuOpen((open) => !open)}
-              aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-label={mobileMenuOpen ? m.nav.closeMenu : m.nav.openMenu}
               aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -117,7 +192,7 @@ export function PublicLayout() {
         </div>
 
         {mobileMenuOpen && (
-          <nav className="border-t border-line-soft bg-surface md:hidden" aria-label="Principal">
+          <nav className="border-t border-line-soft bg-surface md:hidden" aria-label={m.nav.main}>
             <div className="container-page flex flex-col pb-5 pt-2">
               {navItems.map((item) => (
                 <NavLink
@@ -136,15 +211,19 @@ export function PublicLayout() {
               ))}
               <a href={quoteUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-5">
                 <WhatsAppIcon className="h-4 w-4" />
-                Solicitar orçamento
+                {m.common.requestQuote}
               </a>
+              <div className="mt-5 flex justify-center">
+                <LangSwitch onNavigate={() => setMobileMenuOpen(false)} />
+              </div>
             </div>
           </nav>
         )}
       </header>
 
       <main className="flex flex-1 flex-col">
-        <Outlet />
+        {/* A chave recria a página ao trocar de língua, para buscar o conteúdo traduzido. */}
+        <Outlet key={lang} />
       </main>
 
       <footer className="mt-auto border-t border-line-soft bg-surface-high">
@@ -164,7 +243,7 @@ export function PublicLayout() {
                 </a>
               )}
               {site.email && (
-                <a href={`mailto:${site.email}`} aria-label="E-mail" className="flex h-11 w-11 items-center justify-center rounded-full text-outline transition-colors hover:bg-white hover:text-primary">
+                <a href={`mailto:${site.email}`} aria-label={m.footer.email} className="flex h-11 w-11 items-center justify-center rounded-full text-outline transition-colors hover:bg-white hover:text-primary">
                   <Mail className="h-5 w-5" />
                 </a>
               )}
@@ -173,7 +252,7 @@ export function PublicLayout() {
 
           <div className="grid grid-cols-[2fr_3fr] gap-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em]">Navegação</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em]">{m.footer.navigation}</p>
               <ul className="mt-5 space-y-3 text-sm">
                 {navItems.map((item) => (
                   <li key={item.to}>
@@ -185,7 +264,7 @@ export function PublicLayout() {
               </ul>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em]">Atendimento</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em]">{m.footer.service}</p>
               <ul className="mt-5 space-y-3 text-sm text-ink-soft">
                 <li>
                   <a href={quoteUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline hover:decoration-primary-soft">
@@ -205,21 +284,19 @@ export function PublicLayout() {
           </div>
 
           <div className="rounded-2xl bg-white p-6 shadow-soft sm:p-8">
-            <p className="heading-3">Peça seu orçamento</p>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-              Fale direto com a fábrica pelo WhatsApp e receba o orçamento da sua lista de moldes.
-            </p>
+            <p className="heading-3">{m.footer.quoteTitle}</p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">{m.footer.quoteText}</p>
             <a href={quoteUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-5 w-full">
               <WhatsAppIcon className="h-4 w-4" />
-              Chamar no WhatsApp
+              {m.footer.callWhatsApp}
             </a>
           </div>
         </div>
 
         <div className="border-t border-line-soft">
           <div className="container-page flex flex-col justify-between gap-2 py-6 font-serif text-xs text-outline sm:flex-row">
-            <p>&copy; {new Date().getFullYear()} {site.name}. Todos os direitos reservados.</p>
-            <Link to="/admin" className="hover:text-ink">Área restrita</Link>
+            <p>&copy; {new Date().getFullYear()} {site.name}. {m.footer.rights}</p>
+            <Link to="/admin" className="hover:text-ink">{m.footer.restricted}</Link>
           </div>
         </div>
       </footer>

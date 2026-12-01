@@ -10,34 +10,14 @@ import { ProductCard } from '../../components/public/ProductCard';
 import { QuoteBand } from '../../components/public/QuoteBand';
 import type { Collection, Product } from '../../types';
 import { collectionCover, countByCollectionId } from '../../utils/products';
+import { useI18n } from '../../i18n/I18nContext';
 import { ClientsSection } from '../../components/public/ClientsSection';
 
-const differentials = [
-  {
-    icon: Factory,
-    tone: 'bg-secondary-soft/50 text-secondary',
-    title: 'Fabricação própria',
-    text: 'Os moldes são produzidos na nossa fábrica, com acabamento conferido peça a peça.',
-  },
-  {
-    icon: Package,
-    tone: 'bg-primary-soft/25 text-primary',
-    title: 'Pedidos em quantidade',
-    text: 'Atendemos confeitarias, lojas e revendedores que precisam de volume e reposição.',
-  },
-  {
-    icon: MessagesSquare,
-    tone: 'bg-surface-high text-ink-soft',
-    title: 'Orçamento direto',
-    text: 'Você fala com a fábrica pelo WhatsApp e recebe o orçamento da sua lista de moldes.',
-  },
-];
-
-const steps = [
-  { title: 'Escolha os moldes', text: 'Navegue pelo catálogo e anote os modelos que interessam.' },
-  { title: 'Envie sua lista', text: 'Mande os modelos e as quantidades pelo WhatsApp.' },
-  { title: 'Receba o orçamento', text: 'Retornamos com valores e prazo de produção.' },
-  { title: 'Produção e envio', text: 'Com o pedido confirmado, produzimos e despachamos.' },
+// Ícone e cor de cada diferencial; os textos estão em i18n (home.differentials), na mesma ordem.
+const differentialStyles = [
+  { icon: Factory, tone: 'bg-secondary-soft/50 text-secondary' },
+  { icon: Package, tone: 'bg-primary-soft/25 text-primary' },
+  { icon: MessagesSquare, tone: 'bg-surface-high text-ink-soft' },
 ];
 
 // Fundos alternados dos cartões de linha, nos tons do logo.
@@ -55,6 +35,9 @@ const collectionVeils = [
 
 export function Home() {
   const site = useSite();
+  const { m, lp } = useI18n();
+  const differentials = m.home.differentials.map((text, index) => ({ ...differentialStyles[index], ...text }));
+  const steps = m.home.steps;
   // Decidido uma vez, na montagem: a abertura não volta ao navegar entre páginas.
   const [introVisible, setIntroVisible] = useState(shouldShowIntro);
   const [heroOffset] = useState(() => (introVisible ? INTRO_HERO_OFFSET_MS : 0));
@@ -125,8 +108,8 @@ export function Home() {
               {site.heroText}
             </p>
             <div className="hero-cascade mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4" style={cascade(950, 10)}>
-              <Link to="/catalogo" className="btn btn-primary sm:px-10 sm:py-4">
-                Explorar catálogo
+              <Link to={lp('/catalogo')} className="btn btn-primary sm:px-10 sm:py-4">
+                {m.home.exploreCatalog}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
@@ -136,7 +119,7 @@ export function Home() {
                 className="btn btn-outline sm:px-10 sm:py-4"
               >
                 <WhatsAppIcon className="h-4 w-4" />
-                Solicitar orçamento
+                {m.common.requestQuote}
               </a>
             </div>
           </div>
@@ -159,7 +142,7 @@ export function Home() {
       {/* Diferenciais */}
       <section className="container-page py-14 sm:py-24">
         <div className="text-center">
-          <h2 className="heading-2">Por que comprar da fábrica</h2>
+          <h2 className="heading-2">{m.home.whyTitle}</h2>
           <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-primary-soft" />
         </div>
         <div className="mt-10 grid gap-4 sm:mt-16 md:grid-cols-3 md:gap-8">
@@ -181,10 +164,8 @@ export function Home() {
       <section className="bg-surface-high/40">
         <div className="container-page py-14 sm:py-24">
           <div className="text-center">
-            <h2 className="heading-2">Como funciona</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-ink-soft">
-              Do catálogo ao pedido em quatro etapas, sempre falando direto com a fábrica.
-            </p>
+            <h2 className="heading-2">{m.home.howTitle}</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-ink-soft">{m.home.howText}</p>
           </div>
           <ol className="mt-10 grid gap-6 sm:mt-16 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
             {steps.map((step, index) => (
@@ -208,14 +189,14 @@ export function Home() {
           <div className="container-page py-14 sm:py-24">
             <div className="flex items-end justify-between gap-6">
               <div>
-                <h2 className="heading-2">Linhas em destaque</h2>
-                <p className="mt-2 text-ink-soft">Moldes organizados por linha de produto.</p>
+                <h2 className="heading-2">{m.home.linesTitle}</h2>
+                <p className="mt-2 text-ink-soft">{m.home.linesText}</p>
               </div>
               <Link
-                to="/catalogo"
+                to={lp('/catalogo')}
                 className="group hidden shrink-0 items-center gap-1 border-b border-primary-soft pb-1 text-[13px] font-semibold uppercase tracking-[0.08em] text-primary sm:flex"
               >
-                Ver catálogo completo
+                {m.common.viewFullCatalog}
                 <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
@@ -237,7 +218,7 @@ export function Home() {
                       return (
                         <li key={collection.id}>
                           <Link
-                            to={`/catalogo?colecao=${collection.slug}`}
+                            to={lp(`/catalogo?colecao=${collection.slug}`)}
                             className={`group relative isolate flex h-32 flex-col justify-between overflow-hidden rounded-2xl p-4 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift sm:h-44 sm:p-7 ${
                               cover ? 'bg-ink text-white' : collectionTones[tone]
                             }`}
@@ -254,7 +235,7 @@ export function Home() {
                               </>
                             )}
                             <span className="text-[11px] font-semibold uppercase tracking-[0.12em] opacity-80">
-                              {count} {count === 1 ? 'molde' : 'moldes'}
+                              {m.common.molds(count)}
                             </span>
                             <span className="flex items-end justify-between gap-2">
                               <span className="font-serif text-lg font-semibold leading-tight sm:text-2xl">
@@ -271,7 +252,7 @@ export function Home() {
 
                 {featuredProducts.length > 0 && (
                   <>
-                    <h3 className="heading-3 mt-12 sm:mt-16">Destaques</h3>
+                    <h3 className="heading-3 mt-12 sm:mt-16">{m.home.featured}</h3>
                     <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6 lg:grid-cols-3">
                       {featuredProducts.map((product) => (
                         <ProductCard key={product.id} product={product} />
@@ -282,7 +263,7 @@ export function Home() {
 
                 {latestProducts.length > 0 && (
                   <>
-                    <h3 className="heading-3 mt-12 sm:mt-16">Últimos moldes adicionados</h3>
+                    <h3 className="heading-3 mt-12 sm:mt-16">{m.home.latest}</h3>
                     <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6 lg:grid-cols-3">
                       {latestProducts.map((product) => (
                         <ProductCard key={product.id} product={product} />
@@ -293,8 +274,8 @@ export function Home() {
               </>
             )}
 
-            <Link to="/catalogo" className="btn btn-outline mt-8 w-full sm:hidden">
-              Ver catálogo completo
+            <Link to={lp('/catalogo')} className="btn btn-outline mt-8 w-full sm:hidden">
+              {m.common.viewFullCatalog}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -309,22 +290,22 @@ export function Home() {
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-20">
           <div className="lg:w-5/12">
             <div className="mx-auto flex aspect-[4/3] max-w-md items-center justify-center rounded-2xl bg-white shadow-soft lg:aspect-square">
-              <img src="/logo.png" alt="Selo Muni Moldes, fábrica de moldes" className="h-3/5 object-contain" />
+              <img src="/logo.png" alt={m.common.logoAlt} className="h-3/5 object-contain" />
             </div>
           </div>
           <div className="lg:w-7/12">
-            <p className="eyebrow">Nossa história</p>
+            <p className="eyebrow">{m.home.storyEyebrow}</p>
             <h2 className="heading-2 mt-4">
-              Nascida na <span className="italic">confeitaria</span>
+              {m.home.storyTitle} <span className="italic">{m.home.storyTitleHighlight}</span>
             </h2>
             <p className="mt-6 whitespace-pre-line text-base leading-relaxed text-ink-soft sm:text-lg">
               {site.homeStoryText}
             </p>
             <Link
-              to="/sobre"
+              to={lp('/sobre')}
               className="group mt-8 inline-flex items-center gap-1 border-b border-primary-soft pb-1 text-[13px] font-semibold uppercase tracking-[0.08em] text-primary"
             >
-              Conheça a fábrica
+              {m.home.meetFactory}
               <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>

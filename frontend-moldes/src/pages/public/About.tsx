@@ -1,24 +1,12 @@
 import { QuoteBand } from '../../components/public/QuoteBand';
 import { paragraphs } from '../../config/site';
+import { useI18n } from '../../i18n/I18nContext';
 import { useSite } from '../../contexts/SiteContext';
-
-const principles = [
-  {
-    title: 'Acabamento manual',
-    text: 'Cada molde é finalizado à mão e conferido antes de sair da fábrica.',
-  },
-  {
-    title: 'Silicone de qualidade',
-    text: 'Material escolhido para desmoldar bem e aguentar o uso repetido da produção.',
-  },
-  {
-    title: 'Detalhe fiel',
-    text: 'Vincos, curvas e texturas saem definidos na peça final, molde após molde.',
-  },
-];
 
 export function About() {
   const site = useSite();
+  const { m } = useI18n();
+  const principles = m.about.principles;
   const story = paragraphs(site.aboutStory);
 
   return (
@@ -27,14 +15,14 @@ export function About() {
         {/* Abertura */}
         <section className="grid items-center gap-8 md:grid-cols-12 md:gap-16">
           <div className="md:col-span-6 lg:col-span-5">
-            <p className="eyebrow">Sobre nós</p>
+            <p className="eyebrow">{m.about.eyebrow}</p>
             <h1 className="heading-1 mt-4">{site.aboutTitle}</h1>
             <p className="mt-5 text-base leading-relaxed text-ink-soft sm:text-lg">
               {site.aboutIntro}
             </p>
           </div>
           <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-white shadow-soft md:col-span-6 md:aspect-auto md:h-[26rem] lg:col-span-7">
-            <img src="/logo.png" alt="Selo Muni Moldes, fábrica de moldes" className="h-3/5 object-contain" />
+            <img src="/logo.png" alt={m.common.logoAlt} className="h-3/5 object-contain" />
           </div>
         </section>
 
@@ -44,7 +32,7 @@ export function About() {
             <div>
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-secondary">
                 <span className="h-px w-8 bg-secondary" />
-                A fundadora
+                {m.about.founder}
               </p>
               <h2 className="heading-2 mt-4">{site.aboutStoryTitle}</h2>
             </div>
@@ -67,8 +55,8 @@ export function About() {
         {/* Como trabalhamos */}
         <section className="mt-14 sm:mt-24">
           <div className="text-center">
-            <h2 className="heading-2">Como trabalhamos</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-ink-soft">O que você recebe em cada molde.</p>
+            <h2 className="heading-2">{m.about.howTitle}</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-ink-soft">{m.about.howText}</p>
           </div>
           <div className="mt-8 grid gap-4 sm:mt-12 md:grid-cols-3 md:gap-6">
             {principles.map((item, index) => (
