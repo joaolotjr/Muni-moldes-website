@@ -11,6 +11,17 @@ export const api = axios.create({
   withCredentials: true,
 });
 
+// No site em inglês (/en/...), as leituras pedem o conteúdo traduzido. A API
+// devolve o português quando ainda não há tradução. O painel nunca passa por aqui.
+api.interceptors.request.use((config) => {
+  const path = window.location.pathname;
+  const english = path === '/en' || path.startsWith('/en/');
+  if (english && (config.method ?? 'get').toLowerCase() === 'get') {
+    config.params = { ...(config.params ?? {}), lang: 'en' };
+  }
+  return config;
+});
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {

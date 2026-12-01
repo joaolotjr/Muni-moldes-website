@@ -1,3 +1,6 @@
+import { MESSAGES } from '../i18n/messages';
+import { localizePath, type Lang } from '../i18n/paths';
+
 // Dados de contato e textos do site.
 //
 // Os valores de `defaultSettings` são o ponto de partida: valem enquanto ninguém alterar
@@ -66,12 +69,44 @@ export const defaultSettings: SiteSettings = {
     'Fábrica de moldes para chocolate e confeitaria. Atendemos pedidos em quantidade para confeitarias, lojistas e revendedores.',
 };
 
-export const defaultQuoteMessage =
-  'Olá! Gostaria de solicitar um orçamento de moldes para minha empresa.';
+/**
+ * Textos padrão em inglês, usados no site em inglês enquanto o campo não for
+ * editado no painel. Depois de editado, vale a tradução automática do que foi
+ * escrito em português (a API devolve com ?lang=en). Contatos não mudam.
+ */
+export const defaultSettingsEn: Partial<SiteSettings> = {
+  businessHours: 'Monday to Friday, 9 am to 6 pm (Brasília time)',
+  heroBadge: 'Mold factory · Wholesale and resale',
+  heroTitle: 'Molds for chocolate and confectionery,',
+  heroHighlight: 'straight from the factory.',
+  heroText:
+    'A complete catalog for confectioners, retailers and resellers. Pick the models and request a quote for the quantity you need.',
+  homeStoryText:
+    "Muni Moldes began with Mariluci, a confectioner who started making her own molds because she couldn't find the quality she needed on the market. Today the factory produces for people who make a living from confectionery and know the difference a good mold makes in production.",
+  aboutTitle: 'Molds made by people who know the confectionery routine.',
+  aboutIntro:
+    'Muni Moldes was born in a kitchen and today manufactures molds for confectioners, retailers and resellers.',
+  aboutStoryTitle: "Mariluci's story",
+  aboutStory: [
+    "The Muni Moldes story didn't start in a factory, but in a kitchen. Mariluci, a confectioner, wanted to create sweets with unique details and realized the market lacked molds that were beautiful, well finished and durable.",
+    'She began testing and producing her own silicone molds. What started as a tool for her own use caught the attention of other confectioners, and the orders started coming in.',
+    'Today Muni Moldes is a factory dedicated to molds for confectionery and crafts, with the same attention to detail that started it all.',
+  ].join('\n\n'),
+  footerText:
+    'Mold factory for chocolate and confectionery. We handle bulk orders for confectioners, retailers and resellers.',
+};
 
-/** Junta o que veio do banco com os padrões, ignorando chaves desconhecidas ou de tipo errado. */
-export function mergeSettings(stored: unknown): SiteSettings {
-  const result = { ...defaultSettings };
+const DEFAULTS: Record<Lang, SiteSettings> = {
+  pt: defaultSettings,
+  en: { ...defaultSettings, ...defaultSettingsEn },
+};
+
+/**
+ * Junta o que veio do banco com os padrões da língua, ignorando chaves
+ * desconhecidas ou de tipo errado.
+ */
+export function mergeSettings(stored: unknown, lang: Lang = 'pt'): SiteSettings {
+  const result = { ...DEFAULTS[lang] };
   if (stored && typeof stored === 'object') {
     for (const key of Object.keys(defaultSettings) as (keyof SiteSettings)[]) {
       const value = (stored as Record<string, unknown>)[key];
@@ -86,8 +121,18 @@ export function paragraphs(text: string): string[] {
   return text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
 }
 
+/**
+ * Telefone no formato internacional, a partir do número do WhatsApp:
+ * 5511999999999 → +55 11 99999-9999. Usado no site em inglês.
+ */
+export function internationalPhone(digits: string): string {
+  const match = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(digits);
+  return match ? `+55 ${match[1]} ${match[2]}-${match[3]}` : `+${digits}`;
+}
+
 /** Configurações mais os dados derivados e os links de WhatsApp, prontos para as páginas. */
-export function buildSite(settings: SiteSettings) {
+export function buildSite(settings: SiteSettings, lang: Lang = 'pt') {
+  const m = MESSAGES[lang];
   const whatsappLink = (message?: string) => {
     const base = `https://wa.me/${settings.whatsappNumber}`;
     return message ? `${base}?text=${encodeURIComponent(message)}` : base;
@@ -96,16 +141,21 @@ export function buildSite(settings: SiteSettings) {
 
   return {
     ...settings,
+    phoneDisplay: lang === 'en' ? internationalPhone(settings.whatsappNumber) : settings.phoneDisplay,
     name: siteName,
     instagramUrl: handle ? `https://www.instagram.com/${handle}` : '',
     addressLines: settings.address.split('\n').map((line) => line.trim()).filter(Boolean),
     whatsappLink,
     /** Link de orçamento geral. */
-    quoteUrl: whatsappLink(defaultQuoteMessage),
-    /** Mensagem de orçamento já com o nome e o link do molde. */
+    quoteUrl: whatsappLink(m.whatsapp.general),
+    /** Mensagem de orçamento já com o nome, o código e o link do molde, na língua da página. */
     productQuoteLink: (product: { name: string; slug: string; code?: string | null }) =>
       whatsappLink(
-        `Olá! Gostaria de um orçamento para o molde: *${product.name}*${product.code ? ` (código ${product.code})` : ''}.\n\nQuantidade: \n\nLink: ${window.location.origin}/molde/${product.slug}`,
+        m.whatsapp.product(
+          product.name,
+          product.code,
+          `${window.location.origin}${localizePath(`/molde/${product.slug}`, lang)}`,
+        ),
       ),
   };
 }

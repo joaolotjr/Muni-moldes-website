@@ -2,16 +2,19 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { api, API_URL } from '../../services/api';
-import { categoryLabel, formatNewsDate } from '../../config/news';
+import { formatNewsDate } from '../../config/news';
 import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import { Markdown } from '../../components/public/Markdown';
 import { QuoteBand } from '../../components/public/QuoteBand';
+import { useI18n } from '../../i18n/I18nContext';
 import type { NewsPost } from '../../types';
 
 export function NewsArticle() {
   const { slug } = useParams();
   const [post, setPost] = useState<NewsPost | null>(null);
   const [loading, setLoading] = useState(true);
+  const { m, lp } = useI18n();
+  const t = m.news;
 
   useEffect(() => {
     let cancelled = false;
@@ -49,12 +52,12 @@ export function NewsArticle() {
   if (!post) {
     return (
       <div className="container-page flex flex-1 flex-col items-start justify-center py-20">
-        <p className="eyebrow">Notícias</p>
-        <h1 className="heading-1 mt-3">Notícia não encontrada</h1>
-        <p className="mt-4 max-w-md text-ink-soft">Esta notícia não existe ou saiu do ar.</p>
-        <Link to="/noticias" className="btn btn-primary mt-8">
+        <p className="eyebrow">{t.eyebrow}</p>
+        <h1 className="heading-1 mt-3">{t.notFoundTitle}</h1>
+        <p className="mt-4 max-w-md text-ink-soft">{t.notFoundText}</p>
+        <Link to={lp('/noticias')} className="btn btn-primary mt-8">
           <ArrowLeft className="h-4 w-4" />
-          Ver todas as notícias
+          {t.viewAll}
         </Link>
       </div>
     );
@@ -68,19 +71,19 @@ export function NewsArticle() {
       <article className="container-page pb-14 pt-6 sm:pb-20 sm:pt-12">
         <div className="mx-auto max-w-3xl">
           <Link
-            to="/noticias"
+            to={lp('/noticias')}
             className="inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft hover:text-primary"
           >
             <ArrowLeft className="h-4 w-4" />
-            Todas as notícias
+            {t.allNews}
           </Link>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Link to={`/noticias?categoria=${post.category}`} className="chip bg-secondary-soft tracking-[0.05em] text-secondary-dark">
-              {categoryLabel(post.category)}
+            <Link to={lp(`/noticias?categoria=${post.category}`)} className="chip bg-secondary-soft tracking-[0.05em] text-secondary-dark">
+              {t.categoryLabels[post.category] ?? post.category}
             </Link>
             <time dateTime={post.published_at ?? undefined} className="text-sm text-outline">
-              {formatNewsDate(post.published_at)}
+              {formatNewsDate(post.published_at, 'long', m.locale)}
             </time>
           </div>
 
@@ -98,7 +101,7 @@ export function NewsArticle() {
           <Markdown text={post.content ?? ''} />
 
           {post.tags.length > 0 && (
-            <ul className="mt-10 flex flex-wrap gap-2" aria-label="Tags">
+            <ul className="mt-10 flex flex-wrap gap-2" aria-label={t.tags}>
               {post.tags.map((tag) => (
                 <li key={tag} className="chip bg-secondary-soft px-3 py-1.5 text-[11px] tracking-[0.05em] text-secondary-dark">
                   {tag}
@@ -109,11 +112,11 @@ export function NewsArticle() {
 
           <div className="mt-10 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-ink-soft">
-              {post.author_name ? `Publicado por ${post.author_name}` : 'Publicado pela Muni Moldes'}
+              {post.author_name ? t.publishedBy(post.author_name) : t.publishedBySite}
             </p>
             <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
               <WhatsAppIcon className="h-4 w-4" />
-              Compartilhar
+              {t.share}
             </a>
           </div>
         </div>

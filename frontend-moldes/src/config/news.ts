@@ -14,9 +14,13 @@ export function categoryLabel(value: string) {
   return newsCategories.find((category) => category.value === value)?.label ?? value;
 }
 
-export function formatNewsDate(iso: string | null | undefined, style: 'long' | 'short' = 'long') {
+export function formatNewsDate(
+  iso: string | null | undefined,
+  style: 'long' | 'short' = 'long',
+  locale = 'pt-BR',
+) {
   if (!iso) return '';
-  return new Date(iso).toLocaleDateString('pt-BR', {
+  return new Date(iso).toLocaleDateString(locale, {
     day: 'numeric',
     month: style === 'long' ? 'long' : 'short',
     year: 'numeric',

@@ -5,6 +5,7 @@ import { api, API_URL } from '../../services/api';
 import { ProductCard } from '../../components/public/ProductCard';
 import { QuoteBand } from '../../components/public/QuoteBand';
 import type { Collection, Product } from '../../types';
+import { useI18n } from '../../i18n/I18nContext';
 import { collectionCover, collectionsOf, countByCollectionId, matchesSearch } from '../../utils/products';
 
 type SortKey = 'featured' | 'newest' | 'name';
@@ -15,6 +16,7 @@ export function Catalog() {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const { m } = useI18n();
 
   const activeSlug = searchParams.get('colecao') || '';
   const [sort, setSort] = useState<SortKey>('featured');
@@ -58,9 +60,9 @@ export function Catalog() {
     if (sort === 'newest') {
       return [...list].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
     }
-    if (sort === 'name') return [...list].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    if (sort === 'name') return [...list].sort((a, b) => a.name.localeCompare(b.name, m.locale));
     return list;
-  }, [products, activeSlug, search, sort]);
+  }, [products, activeSlug, search, sort, m.locale]);
 
   const clearFilters = () => {
     setSearch('');
@@ -76,7 +78,7 @@ export function Catalog() {
     }`;
 
   const filters = [
-    { slug: '', name: 'Todos os moldes', count: products.length },
+    { slug: '', name: m.catalog.all, count: products.length },
     ...collections.map((c) => ({ slug: c.slug, name: c.name, count: countByCollection.get(c.slug) ?? 0 })),
   ];
 
@@ -99,21 +101,19 @@ export function Catalog() {
               />
             </>
           )}
-          <p className="eyebrow tracking-[0.2em]">Catálogo</p>
+          <p className="eyebrow tracking-[0.2em]">{m.catalog.eyebrow}</p>
           <h1 className="heading-1 mt-3">
-            {activeCollection ? activeCollection.name : 'Catálogo de moldes'}
+            {activeCollection ? activeCollection.name : m.catalog.title}
           </h1>
-          <p className="mt-3 max-w-xl text-ink-soft sm:text-lg">
-            Escolha os modelos e peça o orçamento da quantidade que você precisa.
-          </p>
+          <p className="mt-3 max-w-xl text-ink-soft sm:text-lg">{m.catalog.text}</p>
           <div className="relative mt-6 max-w-md">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nome ou código..."
-              aria-label="Buscar pelo nome do molde"
+              placeholder={m.catalog.searchPlaceholder}
+              aria-label={m.catalog.searchLabel}
               className="field rounded-full bg-white pl-12"
             />
           </div>
@@ -122,7 +122,7 @@ export function Catalog() {
 
       {/* Filtros fixos abaixo do cabeçalho no celular */}
       <div className="sticky top-16 z-30 mt-4 bg-surface/95 backdrop-blur-sm lg:hidden">
-        <ul className="no-scrollbar flex gap-2 overflow-x-auto px-5 py-3 sm:px-8" aria-label="Filtrar por linha">
+        <ul className="no-scrollbar flex gap-2 overflow-x-auto px-5 py-3 sm:px-8" aria-label={m.catalog.filterLabel}>
           {filters.map((filter) => (
             <li key={filter.slug} className="shrink-0">
               <button
@@ -142,7 +142,7 @@ export function Catalog() {
       <div className="container-page flex gap-12 pb-14 pt-4 sm:pb-24 lg:pt-12">
         <aside className="hidden w-60 shrink-0 lg:block">
           <div className="sticky top-28">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">Linha</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em]">{m.catalog.line}</h2>
             <ul className="mt-5 space-y-1">
               {filters.map((filter) => (
                 <li key={filter.slug}>
@@ -159,7 +159,7 @@ export function Catalog() {
               ))}
             </ul>
             <button type="button" onClick={clearFilters} className="btn btn-outline mt-8 w-full text-ink-soft">
-              Limpar filtros
+              {m.common.clearFilters}
             </button>
           </div>
         </aside>
@@ -167,20 +167,18 @@ export function Catalog() {
         <div className="min-w-0 flex-1">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-8">
             <p className="text-sm text-ink-soft" aria-live="polite">
-              {loading
-                ? 'Carregando moldes...'
-                : `Exibindo ${visibleProducts.length} ${visibleProducts.length === 1 ? 'molde' : 'moldes'}`}
+              {loading ? m.catalog.loading : m.catalog.showing(visibleProducts.length)}
             </p>
             <label className="flex items-center gap-2 text-sm text-ink-soft">
-              Ordenar por
+              {m.catalog.sortBy}
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortKey)}
                 className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none"
               >
-                <option value="featured">Destaques</option>
-                <option value="newest">Mais recentes</option>
-                <option value="name">Nome (A a Z)</option>
+                <option value="featured">{m.catalog.sortFeatured}</option>
+                <option value="newest">{m.catalog.sortNewest}</option>
+                <option value="name">{m.catalog.sortName}</option>
               </select>
             </label>
           </div>
@@ -193,13 +191,10 @@ export function Catalog() {
             </div>
           ) : visibleProducts.length === 0 ? (
             <div className="card px-6 py-14 text-center">
-              <h2 className="heading-3">Nenhum molde encontrado</h2>
-              <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
-                Não há moldes para a busca ou a linha selecionada. Se procura um modelo específico,
-                fale com a gente.
-              </p>
+              <h2 className="heading-3">{m.catalog.emptyTitle}</h2>
+              <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-soft">{m.catalog.emptyText}</p>
               <button type="button" onClick={clearFilters} className="btn btn-outline mt-6">
-                Limpar filtros
+                {m.common.clearFilters}
               </button>
             </div>
           ) : (
