@@ -14,23 +14,15 @@ import { NewsModule } from './news/news.module';
 import { SettingsModule } from './settings/settings.module';
 import { AuditModule } from './audit/audit.module';
 import { ClientsModule } from './clients/clients.module';
+import { databaseOptions } from './database/database-options';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
+      // ConfigService garante que o .env já foi lido para process.env.
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres' as const,
-        host: config.get<string>('DB_HOST', '127.0.0.1'),
-        port: Number(config.get('DB_PORT', 5433)),
-        username: config.getOrThrow<string>('DB_USER'),
-        password: config.getOrThrow<string>('DB_PASSWORD'),
-        database: config.getOrThrow<string>('DB_NAME'),
-        autoLoadEntities: true,
-        // Cria/atualiza as tabelas automaticamente. Desligue em produção (DB_SYNCHRONIZE=false).
-        synchronize: config.get<string>('DB_SYNCHRONIZE', 'true') === 'true',
-      }),
+      useFactory: () => ({ ...databaseOptions(), autoLoadEntities: true }),
     }),
     // Limite geral por IP, contra abuso e robôs. O login tem um limite próprio,
     // bem mais apertado (ver AuthController).
