@@ -72,6 +72,9 @@ export class TranslationsService
     await this.backfill().catch((error) =>
       this.logger.error(`Falha ao preparar as traduções: ${String(error)}`),
     );
+    // O que ficou na fila de antes (sem chave, cota, falha) é traduzido já, sem
+    // esperar a primeira rodada periódica.
+    void this.processPending();
     this.timer = setInterval(
       () => void this.processPending(),
       RETRY_INTERVAL_MS,

@@ -114,6 +114,19 @@ describe('TranslationsService', () => {
   });
 
   describe('fila', () => {
+    it('ao iniciar, traduz o que já estava na fila', async () => {
+      provider.enabled = false;
+      await save({ name: 'Molde' });
+      provider.enabled = true;
+      await service.onApplicationBootstrap();
+      await service.processPending();
+      service.onModuleDestroy();
+      expect(repo.get('name')).toMatchObject({
+        status: 'auto',
+        text: 'EN:Molde',
+      });
+    });
+
     it('sem chave, fica tudo pendente', async () => {
       provider.enabled = false;
       await save({ name: 'Molde' });
