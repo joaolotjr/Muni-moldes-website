@@ -1,0 +1,47 @@
+# Glossário da tradução automática (português → inglês), usado pela DeepL.
+# Uma linha por termo: português, TAB, inglês. Linhas com # são comentários.
+# A DeepL compara o termo como está escrito: inclua plural e a forma com
+# maiúscula quando ela aparecer em nomes de categoria ou títulos.
+# Depois de mudar este arquivo: npm run glossary:sync
+
+# Produto
+molde	mold
+moldes	molds
+Molde	Mold
+Moldes	Molds
+molde de silicone	silicone mold
+moldes de silicone	silicone molds
+silicone platinado	platinum-cure silicone
+cavidade	cavity
+cavidades	cavities
+peça pronta	finished piece
+desmoldar	unmold
+desenformar	unmold
+
+# Confeitaria
+bombom	bonbon
+bombons	bonbons
+Bombom	Bonbon
+Bombons	Bonbons
+confeitaria	confectionery
+Confeitaria	Confectionery
+confeiteiro	confectioner
+confeiteira	confectioner
+chocolate temperado	tempered chocolate
+ovo de Páscoa	Easter egg
+ovos de Páscoa	Easter eggs
+pirulito	lollipop
+pirulitos	lollipops
+
+# Categorias
+Ornamentos e molduras	Ornaments and Frames
+Bebê e infantil	Baby and Kids
+
+# Comercial
+orçamento	quote
+Orçamento	Quote
+atacado	wholesale
+pedido mínimo	minimum order
+
+# Marca: não traduzir
+Muni Moldes	Muni Moldes
