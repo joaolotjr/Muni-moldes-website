@@ -10,6 +10,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { apiErrorMessage } from '../../utils/apiError';
 import { ACCEPTED_IMAGES, imageFormData, imageRejection } from '../../utils/images';
 import { Markdown } from '../../components/public/Markdown';
+import { pathAfterSave } from '../../utils/translations';
 import type { NewsCategory, NewsPost, NewsStatus } from '../../types';
 
 const MAX_TAGS = 10;
@@ -188,7 +189,7 @@ export function NewsForm() {
     }
 
     showToast(nextStatus === 'published' ? 'Notícia publicada!' : 'Rascunho salvo.', 'success');
-    navigate('/admin/noticias');
+    navigate(await pathAfterSave('news', postId, '/admin/noticias'));
   };
 
   if (loadingPost) {

@@ -11,6 +11,7 @@ const areas: Record<string, string> = {
   settings: 'Configurações',
   users: 'Usuários',
   clients: 'Clientes e parceiros',
+  translations: 'Traduções',
   auth: 'Acesso',
 };
 
@@ -53,6 +54,12 @@ function describe(log: AuditLog): string {
       return log.area === 'clients' ? 'Mudou a ordem dos clientes e parceiros' : 'Mudou a ordem das categorias';
     case 'password_change':
       return 'Trocou a própria senha';
+    case 'review':
+      return 'Revisou uma tradução para o inglês';
+    case 'retranslate':
+      return 'Pediu uma nova tradução automática';
+    case 'backfill':
+      return 'Conferiu todo o conteúdo para tradução';
     default:
       return `${log.action}${name}`;
   }

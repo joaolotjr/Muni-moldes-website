@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { FileText, Home, Loader2, PanelBottom, Phone, RotateCcw, Save } from 'lucide-react';
 import { api } from '../../services/api';
@@ -5,6 +6,7 @@ import { apiErrorMessage } from '../../utils/apiError';
 import { defaultSettings, mergeSettings, type SiteSettings } from '../../config/site';
 import { useSiteContext } from '../../contexts/SiteContext';
 import { useToast } from '../../contexts/ToastContext';
+import { pathAfterSave } from '../../utils/translations';
 import { useConfirm } from '../../contexts/ConfirmContext';
 
 type Key = keyof SiteSettings;
@@ -73,6 +75,7 @@ function Section({ icon, title, description, children }: { icon: ReactNode; titl
 export function Settings() {
   const { applySettings } = useSiteContext();
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const { confirm } = useConfirm();
   const [form, setForm] = useState<SiteSettings>(defaultSettings);
   const [saved, setSaved] = useState<SiteSettings>(defaultSettings);
@@ -118,6 +121,9 @@ export function Settings() {
       setSaved(current);
       applySettings(res.data);
       showToast('Configurações salvas! O site já mostra os novos dados.', 'success');
+      // Com textos a conferir em inglês, abre a versão em inglês; senão, fica aqui.
+      const next = await pathAfterSave('settings', 'site', '/admin/configuracoes');
+      if (next !== '/admin/configuracoes') navigate(next);
     } catch (error) {
       showToast(apiErrorMessage(error, 'Erro ao salvar as configurações.'), 'error');
     } finally {

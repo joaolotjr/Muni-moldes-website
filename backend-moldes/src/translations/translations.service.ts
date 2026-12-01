@@ -72,6 +72,9 @@ export class TranslationsService
     await this.backfill().catch((error) =>
       this.logger.error(`Falha ao preparar as traduções: ${String(error)}`),
     );
+    // O que ficou na fila de antes (sem chave, cota, falha) é traduzido já, sem
+    // esperar a primeira rodada periódica.
+    void this.processPending();
     this.timer = setInterval(
       () => void this.processPending(),
       RETRY_INTERVAL_MS,
@@ -421,12 +424,14 @@ export class TranslationsService
     types: TranslatableTypeName[];
     status?: TranslationStatus;
     lang?: string;
+    entityId?: string;
   }) {
     if (filters.types.length === 0) return [];
     const where = {
       entity_type: In(filters.types),
       ...(filters.status ? { status: filters.status } : {}),
       ...(filters.lang ? { lang: filters.lang } : {}),
+      ...(filters.entityId ? { entity_id: filters.entityId } : {}),
     };
     const rows = await this.repository.find({
       where,
@@ -434,10 +439,22 @@ export class TranslationsService
       take: 500,
     });
     const titles = await this.titlesFor(rows);
-    return rows.map((row) => ({
-      ...row,
-      entity_title: titles.get(`${row.entity_type}:${row.entity_id}`) ?? null,
-    }));
+    const result = rows.map((row) => {
+      const type = TRANSLATABLE[row.entity_type as TranslatableTypeName];
+      const fields = type?.fields as
+        Record<string, { label: string }> | undefined;
+      return {
+        ...row,
+        entity_title: titles.get(`${row.entity_type}:${row.entity_id}`) ?? null,
+        type_label: type?.label ?? row.entity_type,
+        field_label: fields?.[row.field]?.label ?? row.field,
+        field_position: fields ? Object.keys(fields).indexOf(row.field) : 0,
+      };
+    });
+    // Um conteúdo só: na ordem dos campos do formulário.
+    if (filters.entityId)
+      result.sort((x, y) => x.field_position - y.field_position);
+    return result;
   }
 
   /** Contagem por situação, para o aviso de "traduções a revisar". */

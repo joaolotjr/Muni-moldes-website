@@ -9,6 +9,7 @@ import { isoToLocalInput, localInputToIso } from '../../utils/dates';
 import { slugify } from '../../utils/slugify';
 import { useToast } from '../../contexts/ToastContext';
 import { VisibilityFields } from '../../components/admin/VisibilityFields';
+import { pathAfterSave } from '../../utils/translations';
 import type { Collection, Product } from '../../types';
 
 const emptyForm = { name: '', slug: '', is_active: true, active_from: '', active_until: '' };
@@ -125,7 +126,7 @@ export function CollectionForm() {
         await api.delete(`/collections/${collectionId}/cover`);
       }
       showToast(id ? 'Categoria salva!' : 'Categoria criada!', 'success');
-      navigate('/admin/colecoes');
+      navigate(await pathAfterSave('collection', collectionId!, '/admin/colecoes'));
     } catch (error) {
       showToast(`A categoria foi salva, mas a foto de capa não: ${apiErrorMessage(error, 'erro no envio.')}`, 'error');
       navigate(`/admin/colecoes/${collectionId}`, { replace: true });

@@ -114,6 +114,19 @@ describe('TranslationsService', () => {
   });
 
   describe('fila', () => {
+    it('ao iniciar, traduz o que já estava na fila', async () => {
+      provider.enabled = false;
+      await save({ name: 'Molde' });
+      provider.enabled = true;
+      await service.onApplicationBootstrap();
+      await service.processPending();
+      service.onModuleDestroy();
+      expect(repo.get('name')).toMatchObject({
+        status: 'auto',
+        text: 'EN:Molde',
+      });
+    });
+
     it('sem chave, fica tudo pendente', async () => {
       provider.enabled = false;
       await save({ name: 'Molde' });
@@ -310,6 +323,16 @@ describe('TranslationsService', () => {
       expect(
         (row as ContentTranslation & { entity_title: string }).entity_title,
       ).toBe('Molde coração');
+    });
+
+    it('de um conteúdo só, na ordem dos campos e com os rótulos', async () => {
+      await save({ description: 'Silicone', name: 'Molde' }, 'p1');
+      await save({ name: 'Outro' }, 'p2');
+      const rows = await service.list({ types: ['product'], entityId: 'p1' });
+      expect(rows.map((r) => [r.field, r.field_label, r.type_label])).toEqual([
+        ['name', 'Nome', 'Produto'],
+        ['description', 'Descrição', 'Produto'],
+      ]);
     });
 
     it('a conferência geral põe na fila o conteúdo ainda sem tradução', async () => {

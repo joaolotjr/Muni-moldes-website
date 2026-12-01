@@ -37,7 +37,11 @@ export class TranslationsController {
     const types = query.type
       ? allowed.filter((t) => t === query.type)
       : allowed;
-    return this.translations.list({ types, status: query.status });
+    return this.translations.list({
+      types,
+      status: query.status,
+      entityId: query.entity_id,
+    });
   }
 
   /** Números para o aviso do painel e o consumo da cota. */

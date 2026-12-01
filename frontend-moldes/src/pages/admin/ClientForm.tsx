@@ -5,6 +5,7 @@ import { api, API_URL } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { ACCEPTED_IMAGES, imageFormData, imageRejection } from '../../utils/images';
 import { useToast } from '../../contexts/ToastContext';
+import { pathAfterSave } from '../../utils/translations';
 import { clientTypeLabels, type Client, type ClientType } from '../../types';
 
 const labelClass = 'mb-2 ml-1 block text-[13px] font-semibold tracking-[0.05em] text-ink-soft';
@@ -119,7 +120,7 @@ export function ClientForm() {
         await api.delete(`/clients/${clientId}/logo`);
       }
       showToast(id ? 'Cadastro salvo!' : 'Cadastro criado!', 'success');
-      navigate('/admin/clientes');
+      navigate(await pathAfterSave('client', clientId!, '/admin/clientes'));
     } catch (error) {
       showToast(`O cadastro foi salvo, mas o logo não: ${apiErrorMessage(error, 'erro no envio.')}`, 'error');
       navigate(`/admin/clientes/${clientId}`, { replace: true });

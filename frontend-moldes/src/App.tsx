@@ -28,6 +28,8 @@ import { RequirePermission } from './components/admin/RequirePermission';
 import { QuoteProvider } from './contexts/QuoteContext';
 import { QuoteList } from './pages/public/QuoteList';
 import { ClientsList } from './pages/admin/ClientsList';
+import { TranslationsReview } from './pages/admin/TranslationsReview';
+import { EntityTranslation } from './pages/admin/EntityTranslation';
 import { ClientForm } from './pages/admin/ClientForm';
 
 export default function App() {
@@ -72,6 +74,8 @@ export default function App() {
               <Route path="clientes" element={<RequirePermission permission="clients"><ClientsList /></RequirePermission>} />
               <Route path="clientes/novo" element={<RequirePermission permission="clients"><ClientForm /></RequirePermission>} />
               <Route path="clientes/:id" element={<RequirePermission permission="clients"><ClientForm /></RequirePermission>} />
+              <Route path="traducoes" element={<TranslationsReview />} />
+              <Route path="traducoes/:type/:id" element={<EntityTranslation />} />
               <Route path="atividades" element={<RequirePermission permission="users"><ActivityLog /></RequirePermission>} />
               <Route path="minha-conta" element={<Account />} />
             </Route>

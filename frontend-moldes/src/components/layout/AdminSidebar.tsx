@@ -1,8 +1,10 @@
 import { NavLink } from 'react-router-dom';
-import { FolderTree, Handshake, History, LayoutDashboard, LogOut, Newspaper, Package, Settings, Users, type LucideIcon } from 'lucide-react';
+import { FolderTree, Handshake, History, Languages, LayoutDashboard, LogOut, Newspaper, Package, Settings, Users, type LucideIcon } from 'lucide-react';
 import { logout } from '../../services/api';
 import { useSessionUser } from '../../services/session';
 import type { Permission } from '../../config/permissions';
+import { useTranslationSummary } from '../../hooks/useTranslationSummary';
+import { canReviewTranslations } from '../../utils/translations';
 
 interface NavItem {
   name: string;
@@ -11,6 +13,8 @@ interface NavItem {
   exact: boolean;
   /** Sem permissão definida, o item aparece para qualquer usuário logado. */
   permission?: Permission;
+  /** Aparece para quem pode revisar traduções de alguma área. */
+  translations?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -20,15 +24,22 @@ const navItems: NavItem[] = [
   { name: 'Notícias', path: '/admin/noticias', icon: Newspaper, exact: false, permission: 'news' },
   { name: 'Configurações', path: '/admin/configuracoes', icon: Settings, exact: false, permission: 'settings' },
   { name: 'Clientes e parceiros', path: '/admin/clientes', icon: Handshake, exact: false, permission: 'clients' },
+  { name: 'Traduções', path: '/admin/traducoes', icon: Languages, exact: false, translations: true },
   { name: 'Usuários', path: '/admin/usuarios', icon: Users, exact: false, permission: 'users' },
   { name: 'Atividades', path: '/admin/atividades', icon: History, exact: false, permission: 'users' },
 ];
 
 export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const user = useSessionUser();
-  const visibleItems = navItems.filter(
-    (item) => !item.permission || user?.permissions.includes(item.permission),
+  const reviewsTranslations = canReviewTranslations(user?.permissions);
+  const visibleItems = navItems.filter((item) =>
+    item.translations
+      ? reviewsTranslations
+      : !item.permission || user?.permissions.includes(item.permission),
   );
+  // Número de traduções a revisar, atualizado a cada minuto e a cada revisão.
+  const { summary } = useTranslationSummary(reviewsTranslations, 60_000);
+  const toReview = summary ? summary.counts.auto + summary.counts.stale : 0;
 
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col border-r border-line/30 bg-white">
@@ -52,6 +63,14 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
           >
             <item.icon className="h-5 w-5" />
             {item.name}
+            {item.translations && toReview > 0 && (
+              <span
+                className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-white"
+                aria-label={`${toReview} a revisar`}
+              >
+                {toReview}
+              </span>
+            )}
           </NavLink>
         ))}
 
