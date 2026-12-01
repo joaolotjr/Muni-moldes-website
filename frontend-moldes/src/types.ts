@@ -84,6 +84,7 @@ export interface AdminUser {
   permissions: import('./config/permissions').Permission[];
   is_active: boolean;
   created_at: string;
+  two_factor_enabled?: boolean;
 }
 
 export interface AuditLog {
@@ -154,4 +155,21 @@ export interface TranslationSummary {
   enabled: boolean;
   usage: { used: number; limit: number } | null;
   error?: string;
+}
+
+/** Situação da verificação em duas etapas de quem está logado (GET /auth/2fa). */
+export interface TwoFactorStatus {
+  enabled: boolean;
+  /** Obrigatória para administradores (permissão "Usuários"). */
+  required: boolean;
+  /** Falso se o servidor não tem a chave configurada (só em desenvolvimento). */
+  available: boolean;
+  recovery_codes_left: number;
+}
+
+/** Início da configuração: QR code e a chave para digitar à mão. */
+export interface TwoFactorSetupData {
+  secret: string;
+  otpauth_url: string;
+  qr_svg: string;
 }

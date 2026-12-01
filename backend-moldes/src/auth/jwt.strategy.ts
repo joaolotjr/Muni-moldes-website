@@ -22,7 +22,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   // Consulta o usuário a cada requisição: quem foi desativado, excluído ou teve
   // as permissões alteradas sente o efeito na hora, sem esperar o token vencer.
-  async validate(payload: { sub: string }): Promise<AuthUser> {
+  async validate(payload: {
+    sub: string;
+    purpose?: string;
+  }): Promise<AuthUser> {
+    // Token do login pendente (2FA) nunca vale como sessão.
+    if (payload.purpose) throw new UnauthorizedException('Sessão inválida.');
     const user = await this.usersService.findById(payload.sub);
     if (!user || !user.is_active) {
       throw new UnauthorizedException('Sessão encerrada.');

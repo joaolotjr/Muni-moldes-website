@@ -54,6 +54,18 @@ function describe(log: AuditLog): string {
       return log.area === 'clients' ? 'Mudou a ordem dos clientes e parceiros' : 'Mudou a ordem das categorias';
     case 'password_change':
       return 'Trocou a própria senha';
+    case 'login_2fa_failed':
+      return 'Errou o código da verificação em duas etapas';
+    case 'recovery_code_used':
+      return 'Entrou com um código de recuperação';
+    case 'two_factor_enabled':
+      return 'Ativou a verificação em duas etapas';
+    case 'two_factor_disabled':
+      return 'Desativou a verificação em duas etapas';
+    case 'recovery_codes_regenerated':
+      return 'Gerou novos códigos de recuperação';
+    case 'two_factor_reset':
+      return `Resetou a verificação em duas etapas de${name}`;
     case 'review':
       return 'Revisou uma tradução para o inglês';
     case 'retranslate':

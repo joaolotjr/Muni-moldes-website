@@ -91,7 +91,12 @@ export function UsersList() {
                       {user.name}
                       {isMe && <span className="ml-2 text-sm font-normal text-outline">(você)</span>}
                     </Link>
-                    <p className="truncate text-sm text-ink-soft">{user.email}</p>
+                    <p className="truncate text-sm text-ink-soft">
+                      {user.email}
+                      {user.two_factor_enabled && (
+                        <span className="ml-2 font-semibold text-secondary" title="Verificação em duas etapas ativa">· 2FA</span>
+                      )}
+                    </p>
                   </div>
                   <p className="order-3 col-span-2 text-sm text-ink-soft md:order-none md:col-span-1">
                     {accessSummary(user)}

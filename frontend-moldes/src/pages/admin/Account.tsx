@@ -6,6 +6,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { getIdleMs, useSessionUser } from '../../services/session';
 import { PasswordInput } from '../../components/admin/PasswordInput';
 import { permissionOptions } from '../../config/permissions';
+import { TwoFactorSection } from '../../components/admin/TwoFactorSection';
 
 const labelClass = 'mb-2 ml-1 block text-[13px] font-semibold tracking-[0.05em] text-ink-soft';
 const MIN_PASSWORD = 8;
@@ -79,6 +80,8 @@ export function Account() {
           Por segurança, o painel encerra a sessão depois de {idleMinutes} {idleMinutes === 1 ? "minuto" : "minutos"} sem uso.
         </p>
       </section>
+
+      <TwoFactorSection />
 
       <form onSubmit={handleSubmit} className="panel flex flex-col gap-5">
         <h2 className="heading-3">Alterar senha</h2>
