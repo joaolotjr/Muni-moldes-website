@@ -33,7 +33,7 @@ Os nomes de arquivo são relativos à raiz do repositório.
   nada e pode ser feito a qualquer momento.
 - Decisões de 01/12/2026: #17 (pedidos do exterior combinados direto com a fábrica), #18 (2FA só
   para administradores), #19 (o que a IA pode fazer no painel), #20 (Raspberry como MVP e
-  laboratório; depois AWS ou Azure) e #11 (fotos de ambiente geradas por IA para o MVP).
+  laboratório; depois AWS ou Azure), #21 (Grafana Cloud gratuito) e #11 (fotos de ambiente geradas por IA para o MVP).
 - Novos no plano (30/11/2026): seção 9, com verificação em duas etapas (9.1), painel pela IA
   com MCP (9.2), infraestrutura no Raspberry com Kubernetes, TeamCity e ArgoCD (9.3) e
   registros, rastreamento e postmortem (9.4). Fase G na ordem de execução.
@@ -1654,7 +1654,7 @@ a conformidade legal.
 | 18 | Quem é obrigado a usar 2FA (decidido: só os administradores, quem tem a permissão "Usuários"; para os demais é opcional) | 9.1 |
 | 19 | O que a IA pode fazer (decidido: ler, criar, editar, publicar e excluir produtos, categorias, notícias, clientes e parceiros, textos do site e traduções; nada de usuários, permissões, registro de atividades ou acessos) | 9.2 |
 | 20 | Papel do Raspberry (decidido: MVP no ar e ambiente de aprendizado de infraestrutura; com o produto crescendo, migrar para AWS ou Azure conforme a demanda). Em aberto: onde roda o servidor do TeamCity | 9.3, 2.1 |
-| 21 | Onde ficam registros, rastros e métricas (recomendado: Grafana Cloud gratuito; aguarda confirmação) | 9.4 |
+| 21 | Onde ficam registros, rastros e métricas (decidido: Grafana Cloud gratuito; o Pi pode rodar Loki e Grafana só como laboratório) | 9.4 |
 
 ## 8. Resumo por tamanho
 
@@ -1988,7 +1988,7 @@ postmortem.
    memória e CPU, conexões do banco, fila de traduções pendentes.
 5. **Onde guardar e ver:** o padrão é Grafana com Loki (registros), Tempo
    (rastros) e Prometheus (métricas). Pelo limite de memória do Pi (ver 9.3), a
-   recomendação é o **plano gratuito do Grafana Cloud**, que recebe tudo pelo
+   escolha é o **plano gratuito do Grafana Cloud** (decisão #21), que recebe tudo pelo
    OpenTelemetry Collector rodando enxuto no Pi. Rodar a pilha inteira em casa só
    com um Pi maior ou outra máquina (decisão #21). Dois motivos a mais:
    - **o alerta não pode morar na máquina que cai:** se o Pi desligar, um
