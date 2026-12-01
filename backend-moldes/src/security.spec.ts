@@ -20,6 +20,7 @@ describe('corsOptions', () => {
     expect(corsOptions()).toEqual({
       origin: ['https://www.munimoldes.com.br', 'https://munimoldes.com.br'],
       credentials: true,
+      exposedHeaders: ['X-Request-Id'],
     });
   });
 
@@ -27,7 +28,11 @@ describe('corsOptions', () => {
     delete process.env.CORS_ORIGINS;
     process.env.NODE_ENV = 'development';
 
-    expect(corsOptions()).toEqual({ origin: true, credentials: true });
+    expect(corsOptions()).toEqual({
+      origin: true,
+      credentials: true,
+      exposedHeaders: ['X-Request-Id'],
+    });
   });
 
   it('em produção, sem a lista, a API não sobe', () => {

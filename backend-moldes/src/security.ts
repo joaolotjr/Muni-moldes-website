@@ -3,6 +3,9 @@ import type { CorsOptions } from '@nestjs/common/interfaces/external/cors-option
 
 const logger = new Logger('Security');
 
+/** O painel lê o código do pedido para mostrar nas mensagens de erro. */
+const EXPOSED_HEADERS = ['X-Request-Id'];
+
 export const isProduction = () => process.env.NODE_ENV === 'production';
 
 /**
@@ -27,11 +30,15 @@ export function corsOptions(): CorsOptions {
     logger.warn(
       'CORS_ORIGINS não definido: a API aceita chamadas de qualquer site. Use só em desenvolvimento.',
     );
-    return { origin: true, credentials: true };
+    return { origin: true, credentials: true, exposedHeaders: EXPOSED_HEADERS };
   }
 
   logger.log(`CORS liberado para: ${origins.join(', ')}`);
-  return { origin: origins, credentials: true };
+  return {
+    origin: origins,
+    credentials: true,
+    exposedHeaders: EXPOSED_HEADERS,
+  };
 }
 
 /**
