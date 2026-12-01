@@ -1,0 +1,29 @@
+# API (NestJS) do ambiente de desenvolvimento.
+# Instalado por deploy/dev/servicos.sh, que troca @REPO@ pelo caminho do repositório.
+#
+# Compila ao subir e roda a versão compilada (cerca de 160 MB). O modo com
+# recarga automática (npm run start:dev) gasta cerca de 500 MB, pesado para o
+# Pi de 4 GB. Depois de mudar o código da API: deploy/dev/servicos.sh reiniciar
+[Unit]
+Description=Muni Moldes - API de desenvolvimento (NestJS, porta 3333)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO@/backend-moldes
+# Node vem do nvm: o shell de login carrega a versão padrão.
+ExecStartPre=/bin/bash -lc 'source "$HOME/.nvm/nvm.sh" && npm run build'
+ExecStart=/bin/bash -lc 'source "$HOME/.nvm/nvm.sh" && exec node --enable-source-maps dist/main.js'
+# A compilação no Pi leva perto de um minuto.
+TimeoutStartSec=300
+# O banco (Docker) pode subir depois: se a API cair por isso, tenta de novo.
+Restart=always
+RestartSec=10
+KillMode=control-group
+Environment=NODE_ENV=development
+# Sem cor nos registros (journalctl).
+Environment=NO_COLOR=1
+
+[Install]
+WantedBy=default.target

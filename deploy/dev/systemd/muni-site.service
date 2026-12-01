@@ -1,0 +1,18 @@
+# Site (Vite) do ambiente de desenvolvimento, aberto para a rede local.
+# Instalado por deploy/dev/servicos.sh, que troca @REPO@ pelo caminho do repositório.
+[Unit]
+Description=Muni Moldes - site de desenvolvimento (Vite, porta 3000)
+After=network-online.target muni-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO@/frontend-moldes
+ExecStart=/bin/bash -lc 'source "$HOME/.nvm/nvm.sh" && exec npm run dev -- --strictPort'
+Restart=always
+RestartSec=5
+KillMode=control-group
+Environment=NO_COLOR=1
+
+[Install]
+WantedBy=default.target
