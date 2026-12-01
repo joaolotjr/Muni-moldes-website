@@ -31,6 +31,9 @@ Os nomes de arquivo são relativos à raiz do repositório.
 - Novos no plano (20/11/2026): 3.9 "Clientes e parceiros" e 3.10 site em inglês com
   tradução automática, com as decisões do João registradas nos itens. O 3.9 não depende de
   nada e pode ser feito a qualquer momento.
+- Decisões de 01/12/2026: #17 (pedidos do exterior combinados direto com a fábrica), #18 (2FA só
+  para administradores), #19 (o que a IA pode fazer no painel), #20 (Raspberry como MVP e
+  laboratório; depois AWS ou Azure) e #11 (fotos de ambiente geradas por IA para o MVP).
 - Novos no plano (30/11/2026): seção 9, com verificação em duas etapas (9.1), painel pela IA
   com MCP (9.2), infraestrutura no Raspberry com Kubernetes, TeamCity e ArgoCD (9.3) e
   registros, rastreamento e postmortem (9.4). Fase G na ordem de execução.
@@ -1642,16 +1645,16 @@ a conformidade legal.
 | 9 | Manter a decisão de não mostrar preços | 3.4, 4.4 |
 | 10 | Quem revisa o texto de privacidade | 5.5 |
 | 12 | Categorias múltiplas com uma principal, ou dois eixos (tipo e ocasião) | 3.8 |
-| 11 | Fotos de ambiente das oito categorias (decidido: foto própria, com capa automática de reserva) | 3.7, etapa 2 |
+| 11 | Fotos de ambiente das oito categorias (decidido: foto própria, com capa automática de reserva; geradas por IA para o MVP, a trocar por fotos reais) | 3.7, etapa 2 |
 | 13 | Quais clientes aparecem (decidido: começa vazio; o administrador cadastra pelo painel, com autorização de cada um) | 3.9 |
 | 14 | Atender o exterior? (decidido: sim, o serviço será aberto para fora) | 3.10 |
 | 15 | Serviço de tradução (decidido: DeepL API Free) | 3.10 |
 | 16 | Quem revisa as traduções (decidido: o próprio administrador, logo após salvar) | 3.10 |
-| 17 | Regras para pedidos internacionais: envio, pagamento, prazos, impostos | 3.10 |
-| 18 | 2FA obrigatório para todos os usuários do painel ou só para quem tem a permissão "Usuários" | 9.1 |
-| 19 | O que a IA pode fazer: só rascunhos? Publicar? Pedir exclusões? | 9.2 |
-| 20 | Raspberry como produção ou só como ambiente de testes; onde roda o servidor do TeamCity (o Pi de 4 GB não comporta); trocar por um Pi com mais memória | 9.3, 2.1 |
-| 21 | Observabilidade no Grafana Cloud gratuito ou em máquina própria | 9.4 |
+| 17 | Regras para pedidos internacionais (decidido: o site não publica regras; envio, pagamento, prazos e impostos são combinados direto com a fábrica pelo WhatsApp ou contato) | 3.10 |
+| 18 | Quem é obrigado a usar 2FA (decidido: só os administradores, quem tem a permissão "Usuários"; para os demais é opcional) | 9.1 |
+| 19 | O que a IA pode fazer (decidido: ler, criar, editar, publicar e excluir produtos, categorias, notícias, clientes e parceiros, textos do site e traduções; nada de usuários, permissões, registro de atividades ou acessos) | 9.2 |
+| 20 | Papel do Raspberry (decidido: MVP no ar e ambiente de aprendizado de infraestrutura; com o produto crescendo, migrar para AWS ou Azure conforme a demanda). Em aberto: onde roda o servidor do TeamCity | 9.3, 2.1 |
+| 21 | Onde ficam registros, rastros e métricas (recomendado: Grafana Cloud gratuito; aguarda confirmação) | 9.4 |
 
 ## 8. Resumo por tamanho
 
@@ -1673,6 +1676,21 @@ com **4 GB de RAM**, dos quais cerca de 2 GB já estão em uso hoje (banco, Gara
 CasaOS, API e site em modo de desenvolvimento). Kubernetes, ArgoCD, TeamCity e uma
 pilha de observabilidade, todos juntos nessa máquina, não cabem. Os itens 9.3 e 9.4
 foram escritos considerando isso.
+
+**Papel do Raspberry (decisão #20).** O Pi é o **MVP no ar** e o **ambiente de
+aprendizado de infraestrutura** do João. Com o produto crescendo, a operação vai
+para **AWS ou Azure**, conforme a demanda. Por isso tudo na seção 9 deve ser
+portável:
+- **Contêineres e Kubernetes:** os mesmos manifestos servem no k3s, no EKS (AWS)
+  e no AKS (Azure). Só os `overlays` mudam.
+- **Banco:** Postgres comum, sem recurso exclusivo, para ir ao RDS ou ao Azure
+  Database for PostgreSQL com `pg_dump`/`pg_restore`.
+- **Fotos:** o código já fala o protocolo S3 (Garage hoje), que vale direto no
+  AWS S3. No Azure, o Blob Storage não fala S3: é preciso um adaptador no
+  `StorageService` ou manter um serviço compatível com S3.
+- **Segredos:** os mesmos nomes de variável; na nuvem, vêm do AWS Secrets Manager
+  ou do Azure Key Vault em vez do Sealed Secrets.
+- **Registros:** OpenTelemetry (9.4), que não depende de fornecedor.
 
 ### 9.1 Verificação em duas etapas no login do painel — tamanho M
 
@@ -1706,9 +1724,10 @@ Authy, Aegis). Quem roubar a senha não entra sem o celular da pessoa.
    - Tolerância de um intervalo de 30 s para relógio adiantado ou atrasado, e o
      mesmo código não vale duas vezes.
    - Limite de tentativas igual ao do login.
-6. **Obrigatoriedade:** obrigatório para quem tem a permissão "Usuários"; para os
-   demais, depende da decisão #18. Quem é obrigado e ainda não ativou cai direto
-   na tela de ativação depois do login.
+6. **Obrigatoriedade (decisão #18):** obrigatório só para os administradores,
+   quem tem a permissão "Usuários". Para os demais, é opcional em Minha conta. Quem
+   é obrigado e ainda não ativou cai direto na tela de ativação depois do login.
+   Quem ganha a permissão "Usuários" passa a ser obrigado no login seguinte.
 7. **Perda do celular:** a pessoa entra com um código de recuperação. Um
    administrador com a permissão "Usuários" pode desligar o 2FA de outra pessoa,
    nunca o próprio.
@@ -1776,12 +1795,19 @@ em que este plano foi escrito (conferir de novo ao implementar, porque muda ráp
      site; reordenar; aprovar ou corrigir tradução.
    - **Fotos:** enviar foto a partir de um endereço ou de um arquivo anexado,
      passando pelo mesmo `processImage` (redução, WebP, sem metadados).
-   - **Exclusão:** desligada por padrão (decisão #19). Quando ligada, a IA só
-     *pede* a exclusão e ela aparece no painel para alguém confirmar.
+   - **Publicar e excluir** (decisão #19): permitidos nessas mesmas áreas. As
+     ferramentas de exclusão levam a marcação `destructiveHint` do MCP, que faz o
+     assistente pedir confirmação à pessoa antes de chamar, e a exclusão sempre
+     cita o nome do item, nunca só o id.
+   - **Fora do alcance da IA** (decisão #19): usuários, permissões, registro de
+     atividades, 2FA e os próprios acessos por IA. Essas ferramentas simplesmente
+     não existem no servidor MCP, mesmo para um administrador; a permissão
+     "Usuários" nunca é repassada para a autorização da IA.
 3. **Rascunho por padrão:** o que a IA cria entra **inativo**
-   (`is_active=false`, notícia como rascunho). Uma pessoa publica pelo painel ou
-   pede explicitamente "publique". Isso limita o estrago de um pedido mal
-   entendido.
+   (`is_active=false`, notícia como rascunho), a menos que a pessoa peça para
+   publicar no mesmo pedido ("cadastre e publique"). Publicar depois também pode
+   ser feito pela IA. Isso limita o estrago de um pedido mal entendido sem
+   impedir o uso completo.
 4. **Autenticação:**
    - **OAuth 2.1** conforme a especificação de autorização do MCP, que é o que
      claude.ai e ChatGPT exigem. A tela de autorização é o próprio login do painel,
@@ -1964,7 +1990,13 @@ postmortem.
    (rastros) e Prometheus (métricas). Pelo limite de memória do Pi (ver 9.3), a
    recomendação é o **plano gratuito do Grafana Cloud**, que recebe tudo pelo
    OpenTelemetry Collector rodando enxuto no Pi. Rodar a pilha inteira em casa só
-   com um Pi maior ou outra máquina (decisão #21).
+   com um Pi maior ou outra máquina (decisão #21). Dois motivos a mais:
+   - **o alerta não pode morar na máquina que cai:** se o Pi desligar, um
+     Grafana dentro dele não avisa ninguém;
+   - **a migração para AWS ou Azure (decisão #20) não muda nada aqui:** o
+     OpenTelemetry só troca o endereço de destino. Para aprender a operar a pilha,
+     dá para subir Loki e Grafana no Pi como exercício, sem depender deles para
+     alertas.
 6. **Alertas:** site fora do ar (monitoramento externo do 2.9), taxa de erro
    acima de 2% por 5 minutos, p95 acima de 2 s, disco acima de 85%, backup que não
    rodou. Aviso por e-mail ou Telegram.
