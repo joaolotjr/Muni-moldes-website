@@ -9,5 +9,7 @@ import { NewsService } from './news.service';
   imports: [TypeOrmModule.forFeature([NewsPost]), UsersModule],
   controllers: [NewsController],
   providers: [NewsService],
+  // Usado também pelo servidor MCP (src/ai).
+  exports: [NewsService],
 })
 export class NewsModule {}

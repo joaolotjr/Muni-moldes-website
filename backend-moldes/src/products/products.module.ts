@@ -10,5 +10,7 @@ import { Collection } from '../collections/entities/collection.entity';
   imports: [TypeOrmModule.forFeature([Product, ProductImage, Collection])],
   controllers: [ProductsController],
   providers: [ProductsService],
+  // Usado também pelo servidor MCP (src/ai).
+  exports: [ProductsService],
 })
 export class ProductsModule {}

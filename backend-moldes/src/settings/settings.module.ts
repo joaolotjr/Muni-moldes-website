@@ -8,5 +8,7 @@ import { SettingsService } from './settings.service';
   imports: [TypeOrmModule.forFeature([SiteSettings])],
   controllers: [SettingsController],
   providers: [SettingsService],
+  // Usado também pelo servidor MCP (src/ai).
+  exports: [SettingsService],
 })
 export class SettingsModule {}
