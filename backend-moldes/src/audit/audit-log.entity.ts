@@ -44,4 +44,11 @@ export class AuditLog {
 
   @Column({ type: 'varchar', length: 64, nullable: true })
   ip: string | null;
+
+  /**
+   * Por onde a ação foi feita, quando não foi pelo painel. Ex.: "IA · Claude
+   * Code no notebook" (servidor MCP, com o nome do acesso usado).
+   */
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  via: string | null;
 }

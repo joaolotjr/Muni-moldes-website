@@ -151,6 +151,11 @@ export function ActivityLog() {
                   <p className={failed ? 'font-medium text-[#93000a]' : undefined}>
                     {describe(log)}
                     <span className="ml-2 text-sm text-outline">· {areas[log.area] ?? log.area}</span>
+                    {log.via && (
+                      <span className="ml-2 inline-flex items-center rounded-full bg-secondary-soft/60 px-2 py-0.5 text-xs font-semibold text-secondary-dark">
+                        {log.via}
+                      </span>
+                    )}
                   </p>
                   <p className="text-sm tabular-nums text-outline">{log.ip ?? ''}</p>
                 </li>

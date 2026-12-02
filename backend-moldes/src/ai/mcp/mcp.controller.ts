@@ -10,6 +10,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Request, Response } from 'express';
+import { AuditService } from '../../audit/audit.service';
 import { ClientsService } from '../../clients/clients.service';
 import { CollectionsService } from '../../collections/collections.service';
 import { NewsService } from '../../news/news.service';
@@ -53,6 +54,7 @@ export class McpController {
     settings: SettingsService,
     clients: ClientsService,
     translations: TranslationsService,
+    audit: AuditService,
   ) {
     this.services = {
       products,
@@ -61,6 +63,7 @@ export class McpController {
       settings,
       clients,
       translations,
+      audit,
     };
   }
 
