@@ -66,8 +66,22 @@ Toda escrita:
 - aparece no registro de atividades em nome do dono do token, com a marca
   **"IA · nome do acesso"** (coluna `via`).
 
-Categorias, notícias, clientes, textos do site e revisão de traduções entram no
-PR 5b da sequência.
+#### Escrita: demais áreas
+
+| Ferramenta | Área | Cuidados |
+|---|---|---|
+| `criar_categoria` / `editar_categoria` | Categorias | Nova fica fora do site; o endereço não muda ao renomear |
+| `excluir_categoria` | Categorias | Destrutiva; nome exato; recusada se for a categoria principal de algum produto |
+| `criar_noticia` / `editar_noticia` | Notícias | Rascunho por padrão; a edição mantém os campos que não vieram |
+| `excluir_noticia` | Notícias | Destrutiva; título exato |
+| `criar_cliente` / `editar_cliente` | Clientes e parceiros | Fora do site por padrão; só com autorização da empresa |
+| `excluir_cliente` | Clientes e parceiros | Destrutiva; nome exato |
+| `editar_textos_do_site` | Configurações | Só os **textos**. Contatos (WhatsApp, telefone, e-mail, Instagram, endereço) ficam só no painel |
+| `revisar_traducao` | Área do conteúdo | Aprova a tradução para o inglês, com o texto corrigido se enviado |
+
+Fotos (produtos, capas, logos) continuam sendo enviadas pelo painel. Enviar
+foto pela IA e conectar pelo navegador (claude.ai, ChatGPT, que pedem OAuth)
+ficam para depois da hospedagem.
 
 Anatomia de uma ferramenta, com cada parte explicada: comentário no início de
 `backend-moldes/src/ai/mcp/read-tools.ts`.
