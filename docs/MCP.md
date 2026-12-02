@@ -34,6 +34,28 @@ permitido** é o servidor. Por isso todas as regras ficam no servidor.
 | Servidor MCP | `backend-moldes/src/ai/mcp/mcp-server.ts` | Nome, versão, orientações e o cardápio de ferramentas |
 | Contexto | `backend-moldes/src/ai/mcp/mcp-context.ts` | Identidade e serviços que cada ferramenta recebe |
 
+### Ferramentas
+
+Todas leem, nenhuma altera o site (marcação `readOnlyHint`). Cada uma confere
+a área do token antes de tocar nos dados.
+
+| Ferramenta | Área | O que faz |
+|---|---|---|
+| `buscar_produtos` | Produtos | Lista moldes por texto (nome ou código), categoria, situação no site e falta de foto |
+| `ver_produto` | Produtos | Ficha completa, pelo id, pelo endereço ou pelo código |
+| `listar_categorias` | Categorias ou Produtos | Categorias na ordem do site, com o id para cadastrar produtos |
+| `listar_noticias` | Notícias | Publicadas e rascunhos |
+| `ver_noticia` | Notícias | Notícia completa, com o texto em Markdown |
+| `ver_textos_do_site` | Configurações | Textos e contatos de Configurações |
+| `listar_clientes` | Clientes e parceiros | Clientes e parceiros, com depoimentos |
+| `listar_traducoes` | A área de cada conteúdo | Traduções para o inglês por situação (a revisar, português mudou, na fila, revisada) |
+
+As ferramentas de escrita (criar, editar, publicar e excluir) entram no PR 5
+da sequência.
+
+Anatomia de uma ferramenta, com cada parte explicada: comentário no início de
+`backend-moldes/src/ai/mcp/read-tools.ts`.
+
 ### Transporte: como as mensagens viajam
 
 O MCP define o **conteúdo** das mensagens (JSON-RPC: `{"method": "tools/call", ...}`)

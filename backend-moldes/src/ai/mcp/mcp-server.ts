@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { AREA_LABELS, type McpContext } from './mcp-context';
+import { registerReadTools } from './read-tools';
 
 /**
  * Orientações que o assistente recebe ao conectar (campo "instructions" do
@@ -24,8 +25,8 @@ export function instructionsFor(ctx: McpContext): string {
  *
  * Um servidor MCP é como um "cardápio" de ferramentas: o assistente pergunta o
  * que existe (tools/list), lê a descrição e os parâmetros de cada uma e decide
- * qual chamar (tools/call). As ferramentas entram nos próximos PRs
- * (registerTool); este só cria o servidor com nome, versão e orientações.
+ * qual chamar (tools/call). As ferramentas ficam em arquivos próprios
+ * (read-tools.ts; as de escrita no PR 5).
  *
  * Por que um servidor por chamada? O endereço /mcp funciona sem sessão
  * (stateless): cada pedido HTTP traz o token e é atendido do zero. Assim a
@@ -33,8 +34,10 @@ export function instructionsFor(ctx: McpContext): string {
  * guardado entre chamadas.
  */
 export function buildMcpServer(ctx: McpContext): McpServer {
-  return new McpServer(
+  const server = new McpServer(
     { name: 'muni-moldes', title: 'Muni Moldes', version: '1.0.0' },
     { instructions: instructionsFor(ctx) },
   );
+  registerReadTools(server, ctx);
+  return server;
 }
