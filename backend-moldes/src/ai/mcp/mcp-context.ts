@@ -1,3 +1,4 @@
+import { AuditService } from '../../audit/audit.service';
 import { ClientsService } from '../../clients/clients.service';
 import { CollectionsService } from '../../collections/collections.service';
 import { NewsService } from '../../news/news.service';
@@ -20,6 +21,8 @@ export interface McpServices {
   settings: SettingsService;
   clients: ClientsService;
   translations: TranslationsService;
+  /** Registro de atividades: toda escrita feita pela IA é registrada "via IA". */
+  audit: AuditService;
 }
 
 /**
@@ -86,4 +89,36 @@ export async function runTool<T>(fn: () => Promise<T>) {
         : 'Erro ao executar a ferramenta.';
     return errorResult(message);
   }
+}
+
+/**
+ * Registra uma alteração feita pela IA no registro de atividades, em nome do
+ * dono do token e com o nome do acesso usado (coluna "via").
+ */
+export function recordAi(
+  ctx: McpContext,
+  entry: {
+    action: string;
+    area: string;
+    target?: string | null;
+    targetId?: string | null;
+  },
+) {
+  return ctx.services.audit.record({
+    ...entry,
+    user: {
+      id: ctx.identity.userId,
+      name: ctx.identity.userName,
+      email: ctx.identity.userEmail,
+    },
+    via: `IA · ${ctx.identity.tokenName}`,
+  });
+}
+
+/** Endereço (slug) a partir de um nome, sem repetir os que já existem: nome, nome-2, nome-3... */
+export function uniqueSlug(base: string, taken: Iterable<string>): string {
+  const used = new Set(taken);
+  const root = base || 'item';
+  if (!used.has(root)) return root;
+  for (let n = 2; ; n++) if (!used.has(`${root}-${n}`)) return `${root}-${n}`;
 }

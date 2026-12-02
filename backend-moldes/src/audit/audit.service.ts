@@ -10,6 +10,8 @@ export interface AuditEntry {
   target?: string | null;
   targetId?: string | null;
   ip?: string | null;
+  /** Ex.: "IA · Claude Code no notebook". Vazio: feito pelo painel. */
+  via?: string | null;
 }
 
 const clip = (value: string | null | undefined, max: number) =>
@@ -38,6 +40,7 @@ export class AuditService {
           target_id: clip(entry.targetId, 64),
           // IPv4 chega como "::ffff:1.2.3.4" quando o servidor escuta em IPv6.
           ip: clip(entry.ip?.replace(/^::ffff:/, ''), 64),
+          via: clip(entry.via, 120),
         }),
       );
     } catch (error) {

@@ -96,6 +96,8 @@ export interface AuditLog {
   area: string;
   target: string | null;
   ip: string | null;
+  /** Por onde foi feito, quando não foi pelo painel (ex.: "IA · Claude Code no notebook"). */
+  via?: string | null;
 }
 
 export type ClientType = 'client' | 'partner';

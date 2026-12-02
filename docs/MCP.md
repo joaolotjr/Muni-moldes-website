@@ -50,8 +50,24 @@ a área do token antes de tocar nos dados.
 | `listar_clientes` | Clientes e parceiros | Clientes e parceiros, com depoimentos |
 | `listar_traducoes` | A área de cada conteúdo | Traduções para o inglês por situação (a revisar, português mudou, na fila, revisada) |
 
-As ferramentas de escrita (criar, editar, publicar e excluir) entram no PR 5
-da sequência.
+#### Escrita: produtos
+
+| Ferramenta | O que faz | Cuidados |
+|---|---|---|
+| `criar_produto` | Cadastra um molde | Fica **fora do site (rascunho)**, a menos que `publicar: true`. O endereço é gerado do nome, sem repetir |
+| `editar_produto` | Altera só os campos enviados; `no_site` publica ou tira do site | O endereço (URL) não muda, para não quebrar links |
+| `excluir_produto` | Apaga o molde e as fotos | `destructiveHint` (o assistente pede confirmação) e exige o **nome exato** do produto |
+
+Toda escrita:
+
+- passa pelo mesmo formulário do painel (`validateDto` com o DTO do painel),
+  com as mesmas regras e mensagens;
+- usa o mesmo serviço do painel (categorias, datas, tradução automática);
+- aparece no registro de atividades em nome do dono do token, com a marca
+  **"IA · nome do acesso"** (coluna `via`).
+
+Categorias, notícias, clientes, textos do site e revisão de traduções entram no
+PR 5b da sequência.
 
 Anatomia de uma ferramenta, com cada parte explicada: comentário no início de
 `backend-moldes/src/ai/mcp/read-tools.ts`.

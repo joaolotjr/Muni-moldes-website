@@ -63,6 +63,24 @@ export function productSummary(p: Product) {
   };
 }
 
+/** Acha um produto pelo id, pelo endereço (slug) ou pelo código; erro legível se não achar. */
+export async function findProduct(
+  ctx: McpContext,
+  key: string,
+): Promise<Product> {
+  const all = await ctx.services.products.findAll(undefined, false);
+  const wanted = key.trim().toLowerCase();
+  const found = all.find(
+    (p) =>
+      p.id === key.trim() ||
+      p.slug === wanted ||
+      (p.code ?? '').toLowerCase() === wanted,
+  );
+  if (!found)
+    throw new ToolError(`Nenhum produto com id, endereço ou código "${key}".`);
+  return found;
+}
+
 export function productDetail(p: Product) {
   return {
     ...productSummary(p),
@@ -205,19 +223,7 @@ export function registerReadTools(server: McpServer, ctx: McpContext) {
     ({ produto }) =>
       runTool(async () => {
         requireArea(ctx, 'products');
-        const all = await services.products.findAll(undefined, false);
-        const key = produto.trim().toLowerCase();
-        const found = all.find(
-          (p) =>
-            p.id === produto ||
-            p.slug === key ||
-            (p.code ?? '').toLowerCase() === key,
-        );
-        if (!found)
-          throw new ToolError(
-            `Nenhum produto com id, endereço ou código "${produto}".`,
-          );
-        return productDetail(found);
+        return productDetail(await findProduct(ctx, produto));
       }),
   );
 

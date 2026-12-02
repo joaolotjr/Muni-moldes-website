@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { AuditService } from '../../audit/audit.service';
 import { ClientsService } from '../../clients/clients.service';
 import { CollectionsService } from '../../collections/collections.service';
 import { NewsService } from '../../news/news.service';
@@ -38,6 +39,7 @@ describe('McpController (HTTP)', () => {
           SettingsService,
           ClientsService,
           TranslationsService,
+          AuditService,
         ].map((provide) => ({ provide, useValue: {} })),
       ],
     }).compile();
