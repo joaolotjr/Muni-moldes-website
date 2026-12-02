@@ -47,6 +47,12 @@ describe('classify', () => {
       { area: 'clients', action: 'delete', targetId: ID },
     ],
     ['PUT', '/auth/password', { area: 'auth', action: 'password_change' }],
+    ['POST', '/ai-tokens', { area: 'ai-tokens', action: 'create' }],
+    [
+      'DELETE',
+      `/ai-tokens/${ID}`,
+      { area: 'ai-tokens', action: 'delete', targetId: ID },
+    ],
     [
       'PUT',
       `/translations/${ID}`,

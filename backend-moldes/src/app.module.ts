@@ -15,6 +15,7 @@ import { SettingsModule } from './settings/settings.module';
 import { AuditModule } from './audit/audit.module';
 import { ClientsModule } from './clients/clients.module';
 import { TranslationsModule } from './translations/translations.module';
+import { AiModule } from './ai/ai.module';
 import { databaseOptions } from './database/database-options';
 import { HealthController } from './health/health.controller';
 import { LoggerModule } from 'nestjs-pino';
@@ -47,6 +48,7 @@ import { loggerParams } from './logging/logging';
     SettingsModule,
     StorageModule,
     TranslationsModule,
+    AiModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -8,5 +8,7 @@ import { Collection } from './entities/collection.entity';
   imports: [TypeOrmModule.forFeature([Collection])],
   controllers: [CollectionsController],
   providers: [CollectionsService],
+  // Usado também pelo servidor MCP (src/ai).
+  exports: [CollectionsService],
 })
 export class CollectionsModule {}

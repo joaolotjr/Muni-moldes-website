@@ -13,6 +13,7 @@ import { NewsPost } from '../news/entities/news-post.entity';
 import { Product } from '../products/entities/product.entity';
 import { User } from '../users/entities/user.entity';
 import { Client } from '../clients/entities/client.entity';
+import { AiAccessToken } from '../ai/entities/ai-token.entity';
 import { ContentTranslation } from '../translations/entities/content-translation.entity';
 import { AuditService } from './audit.service';
 
@@ -23,6 +24,7 @@ const TARGETS: Record<string, { entity: new () => object; label: string }> = {
   news: { entity: NewsPost, label: 'title' },
   users: { entity: User, label: 'name' },
   clients: { entity: Client, label: 'name' },
+  'ai-tokens': { entity: AiAccessToken, label: 'name' },
   translations: { entity: ContentTranslation, label: 'field' },
 };
 

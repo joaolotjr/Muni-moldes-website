@@ -8,5 +8,7 @@ import { Client } from './entities/client.entity';
   imports: [TypeOrmModule.forFeature([Client])],
   controllers: [ClientsController],
   providers: [ClientsService],
+  // Usado também pelo servidor MCP (src/ai).
+  exports: [ClientsService],
 })
 export class ClientsModule {}
