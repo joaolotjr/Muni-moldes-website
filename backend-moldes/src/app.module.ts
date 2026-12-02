@@ -17,10 +17,14 @@ import { ClientsModule } from './clients/clients.module';
 import { TranslationsModule } from './translations/translations.module';
 import { databaseOptions } from './database/database-options';
 import { HealthController } from './health/health.controller';
+import { LoggerModule } from 'nestjs-pino';
+import { loggerParams } from './logging/logging';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    // Depois do ConfigModule: lê NODE_ENV e LOG_LEVEL já com o .env carregado.
+    LoggerModule.forRootAsync({ useFactory: () => loggerParams() }),
     TypeOrmModule.forRootAsync({
       // ConfigService garante que o .env já foi lido para process.env.
       inject: [ConfigService],
