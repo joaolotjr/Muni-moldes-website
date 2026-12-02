@@ -12,6 +12,7 @@ const areas: Record<string, string> = {
   users: 'Usuários',
   clients: 'Clientes e parceiros',
   translations: 'Traduções',
+  'ai-tokens': 'Acesso por IA',
   auth: 'Acesso',
 };
 
@@ -27,6 +28,9 @@ const things: Record<string, string> = {
 function describe(log: AuditLog): string {
   const thing = things[log.area] ?? 'um item';
   const name = log.target ? ` "${log.target}"` : '';
+  if (log.area === 'ai-tokens') {
+    return log.action === 'delete' ? `Revogou o acesso por IA${name}` : `Criou o acesso por IA${name}`;
+  }
   switch (log.action) {
     case 'create':
       return `Criou ${thing}${name}`;
