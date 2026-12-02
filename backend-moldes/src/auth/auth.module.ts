@@ -7,11 +7,17 @@ import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from './jwt.strategy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { sessionIdleMinutes } from './session';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from '../users/entities/user.entity';
+import { UserRecoveryCode } from '../users/entities/recovery-code.entity';
+import { TwoFactorService } from './two-factor/two-factor.service';
+import { UsersTwoFactorController } from './two-factor/users-two-factor.controller';
 
 @Module({
   imports: [
     UsersModule,
     PassportModule,
+    TypeOrmModule.forFeature([User, UserRecoveryCode]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
@@ -23,7 +29,7 @@ import { sessionIdleMinutes } from './session';
       inject: [ConfigService],
     }),
   ],
-  providers: [AuthService, JwtStrategy],
-  controllers: [AuthController],
+  providers: [AuthService, JwtStrategy, TwoFactorService],
+  controllers: [AuthController, UsersTwoFactorController],
 })
 export class AuthModule {}

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Loader2, X } from 'lucide-react';
+import { Loader2, ShieldCheck, X } from 'lucide-react';
+import { useConfirm } from '../../contexts/ConfirmContext';
 import { api } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { useToast } from '../../contexts/ToastContext';
@@ -28,6 +29,8 @@ export function UserForm() {
   const [loadingUser, setLoadingUser] = useState(Boolean(id));
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [twoFactor, setTwoFactor] = useState(false);
+  const { confirm } = useConfirm();
 
   const isMe = Boolean(id) && id === me?.id;
   const update = (changes: Partial<typeof emptyForm>) => setForm((current) => ({ ...current, ...changes }));
@@ -36,15 +39,16 @@ export function UserForm() {
     if (!id) return;
     api
       .get<AdminUser>(`/users/${id}`)
-      .then(({ data }) =>
+      .then(({ data }) => {
+        setTwoFactor(Boolean(data.two_factor_enabled));
         setForm({
           name: data.name,
           email: data.email,
           password: '',
           permissions: data.permissions,
           is_active: data.is_active,
-        }),
-      )
+        });
+      })
       .catch((error) => {
         showToast(apiErrorMessage(error, 'Erro ao carregar o usuário.'), 'error');
         navigate('/admin/usuarios');
@@ -61,6 +65,25 @@ export function UserForm() {
     });
 
   const allSelected = form.permissions.length === permissionOptions.length;
+
+  // Perdeu o celular e os códigos de recuperação: outro administrador desliga o 2FA.
+  const resetTwoFactor = () =>
+    confirm({
+      title: 'Resetar a verificação em duas etapas',
+      message: `${form.name} vai entrar só com a senha no próximo login${
+        form.permissions.includes('users') ? ' e, como administrador, vai configurar um aplicativo novo' : ''
+      }. Faça isso só depois de confirmar com a pessoa.`,
+      confirmText: 'Resetar',
+      onConfirm: async () => {
+        try {
+          await api.delete(`/users/${id}/2fa`);
+          setTwoFactor(false);
+          showToast('Verificação em duas etapas resetada.', 'success');
+        } catch (error) {
+          showToast(apiErrorMessage(error, 'Erro ao resetar.'), 'error');
+        }
+      },
+    });
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -229,6 +252,23 @@ export function UserForm() {
           </label>
         </div>
       </div>
+
+      {id && (
+        <div className="mx-5 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-soft bg-surface-low px-5 py-4 sm:mx-10">
+          <p className="flex items-center gap-2 text-sm">
+            <ShieldCheck className={`h-5 w-5 ${twoFactor ? 'text-secondary' : 'text-outline'}`} />
+            Verificação em duas etapas: <span className="font-semibold">{twoFactor ? 'ativa' : 'desativada'}</span>
+            {!twoFactor && form.permissions.includes('users') && (
+              <span className="text-ink-soft">(será pedida no próximo login)</span>
+            )}
+          </p>
+          {twoFactor && !isMe && (
+            <button type="button" onClick={resetTwoFactor} className="btn btn-plain min-h-11 px-4 py-2 text-[#ba1a1a] hover:bg-[#ffdad6]">
+              Resetar
+            </button>
+          )}
+        </div>
+      )}
 
       <footer className="flex flex-col-reverse gap-3 px-5 pb-6 sm:flex-row sm:items-center sm:justify-end sm:px-10 sm:pb-10">
         <Link to="/admin/usuarios" className="btn btn-plain text-ink-soft hover:bg-surface-low hover:text-ink">

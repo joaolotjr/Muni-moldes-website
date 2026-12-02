@@ -1,9 +1,19 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { api } from '../../services/api';
 import { saveSession, type SessionResponse } from '../../services/session';
+import { useToast } from '../../contexts/ToastContext';
+import { CodeInput } from '../../components/admin/CodeInput';
+import { RecoveryCodes } from '../../components/admin/RecoveryCodes';
+import { TwoFactorSetup } from '../../components/admin/TwoFactorSetup';
+
+/** Resposta do login: sessão aberta, ou o segundo passo que falta. */
+type LoginResponse = SessionResponse | { two_factor: 'verify' | 'setup' };
+type Step = 'password' | 'verify' | 'setup' | 'codes';
+/** Abaixo disto, avisa para gerar novos códigos de recuperação. */
+const FEW_RECOVERY_CODES = 3;
 
 const logoutNotices: Record<string, string> = {
   inatividade: 'Sua sessão foi encerrada por inatividade. Entre novamente para continuar.',
@@ -19,6 +29,11 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [step, setStep] = useState<Step>('password');
+  const [code, setCode] = useState('');
+  const [useRecovery, setUseRecovery] = useState(false);
+  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const notice = logoutNotices[searchParams.get('motivo') ?? ''];
@@ -29,8 +44,13 @@ export function Login() {
     setLoading(true);
 
     try {
-      const response = await api.post<SessionResponse>('/auth/login', { email, password });
-      saveSession(response.data, { activity: true });
+      const { data } = await api.post<LoginResponse>('/auth/login', { email, password });
+      if ('two_factor' in data) {
+        setStep(data.two_factor);
+        setCode('');
+        return;
+      }
+      saveSession(data, { activity: true });
       navigate('/admin', { replace: true });
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined;
@@ -41,6 +61,104 @@ export function Login() {
       setLoading(false);
     }
   };
+
+  /** Login pendente venceu (5 min) ou foi recusado: volta para a senha. */
+  const restart = (message: string) => {
+    setStep('password');
+    setPassword('');
+    setCode('');
+    setUseRecovery(false);
+    setError(message);
+  };
+
+  const handleCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const { data } = await api.post<SessionResponse & { recovery_codes_left?: number }>('/auth/login/2fa', { code });
+      saveSession(data, { activity: true });
+      if (data.recovery_codes_left !== undefined && data.recovery_codes_left <= FEW_RECOVERY_CODES) {
+        showToast(
+          `Restam ${data.recovery_codes_left} códigos de recuperação. Gere novos em Minha conta.`,
+          'error',
+        );
+      }
+      navigate('/admin', { replace: true });
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined;
+      if (typeof message === 'string' && message.includes('tempo para concluir')) return restart(message);
+      setError(typeof message === 'string' ? message : 'Código incorreto.');
+      setCode('');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const errorBox = error && (
+    <div role="alert" className="rounded-lg border border-[#ba1a1a]/20 bg-[#ffdad6] px-4 py-3 text-center text-sm font-medium text-[#93000a]">
+      {error}
+    </div>
+  );
+
+  const secondStep =
+    step === 'verify' ? (
+      <form onSubmit={handleCode} className="flex w-full flex-col gap-5">
+        <div className="text-center">
+          <ShieldCheck className="mx-auto h-8 w-8 text-secondary" />
+          <h2 className="heading-3 mt-3">Verificação em duas etapas</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            {useRecovery
+              ? 'Digite um dos seus códigos de recuperação. Cada um vale uma vez.'
+              : 'Abra o aplicativo autenticador no celular e digite o código de 6 dígitos.'}
+          </p>
+        </div>
+        {errorBox}
+        <label htmlFor="login-code" className="sr-only">{useRecovery ? 'Código de recuperação' : 'Código do aplicativo'}</label>
+        <CodeInput id="login-code" value={code} onChange={setCode} recovery={useRecovery} required autoFocus />
+        <button type="submit" disabled={loading || !code.trim()} className="btn btn-primary w-full disabled:pointer-events-none disabled:opacity-70">
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+          Confirmar
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setUseRecovery((value) => !value);
+            setCode('');
+            setError('');
+          }}
+          className="min-h-11 text-sm font-semibold text-primary hover:underline"
+        >
+          {useRecovery ? 'Usar o código do aplicativo' : 'Perdi o celular: usar um código de recuperação'}
+        </button>
+        <button type="button" onClick={() => restart('')} className="min-h-11 text-sm text-ink-soft hover:text-ink">
+          Entrar com outra conta
+        </button>
+      </form>
+    ) : step === 'setup' ? (
+      <div className="flex w-full flex-col gap-5">
+        <div className="text-center">
+          <ShieldCheck className="mx-auto h-8 w-8 text-secondary" />
+          <h2 className="heading-3 mt-3">Ative a verificação em duas etapas</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            Administradores precisam de um código do celular, além da senha, para entrar. Leva um minuto.
+          </p>
+        </div>
+        {errorBox}
+        <TwoFactorSetup<SessionResponse & { recovery_codes: string[] }>
+          startPath="/auth/login/2fa/setup"
+          confirmPath="/auth/login/2fa/setup/confirm"
+          onFatal={restart}
+          onConfirmed={(result) => {
+            saveSession(result, { activity: true });
+            setRecoveryCodes(result.recovery_codes);
+            setStep('codes');
+          }}
+        />
+      </div>
+    ) : step === 'codes' ? (
+      <RecoveryCodes codes={recoveryCodes} doneLabel="Entrar no painel" onDone={() => navigate('/admin', { replace: true })} />
+    ) : null;
 
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-surface px-5 py-10 font-sans text-ink">
@@ -58,17 +176,13 @@ export function Login() {
             <p className="mt-2 text-ink-soft">Acesso ao painel administrativo</p>
           </div>
 
-          <form onSubmit={handleLogin} className="flex w-full flex-col gap-5">
+          {secondStep ?? <form onSubmit={handleLogin} className="flex w-full flex-col gap-5">
             {notice && !error && (
               <div role="status" className="rounded-lg border border-line bg-surface-low px-4 py-3 text-center text-sm font-medium text-ink-soft">
                 {notice}
               </div>
             )}
-            {error && (
-              <div role="alert" className="rounded-lg border border-[#ba1a1a]/20 bg-[#ffdad6] px-4 py-3 text-center text-sm font-medium text-[#93000a]">
-                {error}
-              </div>
-            )}
+            {errorBox}
 
             <div>
               <label htmlFor="email" className="mb-2 ml-1 block text-[13px] font-semibold tracking-[0.05em] text-ink-soft">
@@ -132,7 +246,7 @@ export function Login() {
                 </>
               )}
             </button>
-          </form>
+          </form>}
         </div>
 
         <div className="mt-8 text-center">

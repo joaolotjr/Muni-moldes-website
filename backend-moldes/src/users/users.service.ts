@@ -18,12 +18,22 @@ const SALT_ROUNDS = 10;
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-export type PublicUser = Omit<User, 'password_hash'>;
+export type PublicUser = Omit<
+  User,
+  'password_hash' | 'totp_secret' | 'totp_last_step'
+> & {
+  two_factor_enabled: boolean;
+};
 
 export function toPublicUser(user: User): PublicUser {
   const publicUser: Partial<User> = { ...user };
   delete publicUser.password_hash;
-  return publicUser as PublicUser;
+  delete publicUser.totp_secret;
+  delete publicUser.totp_last_step;
+  return {
+    ...(publicUser as PublicUser),
+    two_factor_enabled: Boolean(user.totp_enabled_at),
+  };
 }
 
 @Injectable()
