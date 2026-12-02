@@ -27,6 +27,15 @@ describe('JwtStrategy', () => {
     });
   });
 
+  it('recusa o token do login pendente (2FA) como sessão', async () => {
+    await expect(
+      strategy.validate({ sub: 'user-1', purpose: 'verify' }),
+    ).rejects.toThrow();
+    await expect(
+      strategy.validate({ sub: 'user-1', purpose: 'setup' }),
+    ).rejects.toThrow();
+  });
+
   it('recusa usuário desativado', async () => {
     usersService.findById.mockResolvedValue({ id: 'user-1', is_active: false });
 

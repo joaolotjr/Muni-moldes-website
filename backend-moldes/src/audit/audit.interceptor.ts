@@ -60,6 +60,10 @@ export function classify(method: string, path: string): Classified | null {
     if (method === 'PUT') return { area, action: 'review', targetId: id };
     return null;
   }
+  if (area === 'users' && third === '2fa' && method === 'DELETE') {
+    const id = second && UUID.test(second) ? second : undefined;
+    return { area, action: 'two_factor_reset', targetId: id };
+  }
   if (second === 'order' && method === 'PUT')
     return { area, action: 'reorder' };
   const targetId = second && UUID.test(second) ? second : undefined;
