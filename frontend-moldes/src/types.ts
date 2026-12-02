@@ -173,3 +173,19 @@ export interface TwoFactorSetupData {
   otpauth_url: string;
   qr_svg: string;
 }
+
+/** Acesso por IA (token pessoal para o servidor MCP). O token só vem na criação. */
+export interface AiToken {
+  id: string;
+  name: string;
+  /** Começo do token, para reconhecer qual é (mm_ab12...). */
+  prefix: string;
+  permissions: import('./config/permissions').Permission[];
+  expires_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+  status: 'active' | 'expired' | 'revoked';
+  /** Só na resposta da criação. */
+  token?: string;
+}
