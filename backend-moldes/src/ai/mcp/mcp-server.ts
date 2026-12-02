@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { AREA_LABELS, type McpContext } from './mcp-context';
 import { registerReadTools } from './read-tools';
 import { registerProductWriteTools } from './product-write-tools';
+import { registerContentWriteTools } from './content-write-tools';
 
 /**
  * Orientações que o assistente recebe ao conectar (campo "instructions" do
@@ -42,5 +43,6 @@ export function buildMcpServer(ctx: McpContext): McpServer {
   );
   registerReadTools(server, ctx);
   registerProductWriteTools(server, ctx);
+  registerContentWriteTools(server, ctx);
   return server;
 }

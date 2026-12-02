@@ -101,7 +101,7 @@ export function productDetail(p: Product) {
   };
 }
 
-const collectionView = (c: Collection) => ({
+export const collectionView = (c: Collection) => ({
   id: c.id,
   nome: c.name,
   endereco: c.slug,
@@ -111,7 +111,7 @@ const collectionView = (c: Collection) => ({
   visivel_ate: c.active_until,
 });
 
-const newsSummary = (n: NewsPost) => ({
+export const newsSummary = (n: NewsPost) => ({
   id: n.id,
   titulo: n.title,
   endereco: n.slug,
@@ -121,7 +121,7 @@ const newsSummary = (n: NewsPost) => ({
   resumo: n.excerpt,
 });
 
-const clientView = (c: Client) => ({
+export const clientView = (c: Client) => ({
   id: c.id,
   nome: c.name,
   tipo: c.type === 'partner' ? 'parceiro' : 'cliente',
@@ -140,7 +140,7 @@ const STATUS_BY_LABEL: Record<string, TranslationStatus> = {
   na_fila: 'pending',
   revisada: 'reviewed',
 };
-const TYPE_AREA: Record<
+export const TYPE_AREA: Record<
   TranslatableTypeName,
   McpContext['identity']['permissions'][number]
 > = {
