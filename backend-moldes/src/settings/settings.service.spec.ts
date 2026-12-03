@@ -3,10 +3,12 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { SiteSettings } from './entities/site-settings.entity';
 import { translationsProvider } from '../translations/translations.mock';
 import { SettingsService } from './settings.service';
+import { StorageService } from '../storage/storage.service';
 
 describe('SettingsService', () => {
   let service: SettingsService;
   const repository = { findOne: jest.fn(), save: jest.fn() };
+  const storage = { removeByUrl: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -16,6 +18,7 @@ describe('SettingsService', () => {
         SettingsService,
         { provide: getRepositoryToken(SiteSettings), useValue: repository },
         translationsProvider(),
+        { provide: StorageService, useValue: storage },
       ],
     }).compile();
 
@@ -91,6 +94,37 @@ describe('SettingsService', () => {
       await expect(service.update({ email: undefined })).resolves.toEqual({
         email: 'a@b.com',
       });
+    });
+  });
+
+  describe('foto da página Sobre nós', () => {
+    it('troca a foto, mantém os textos e apaga a anterior', async () => {
+      repository.findOne.mockResolvedValue({
+        id: 1,
+        data: { heroTitle: 'Moldes', aboutImageUrl: '/uploads/antiga.webp' },
+      });
+      await expect(
+        service.setAboutImage('/uploads/nova.webp'),
+      ).resolves.toEqual({
+        heroTitle: 'Moldes',
+        aboutImageUrl: '/uploads/nova.webp',
+      });
+      expect(repository.save).toHaveBeenCalledWith({
+        id: 1,
+        data: { heroTitle: 'Moldes', aboutImageUrl: '/uploads/nova.webp' },
+      });
+      expect(storage.removeByUrl).toHaveBeenCalledWith('/uploads/antiga.webp');
+    });
+
+    it('remover tira o campo e apaga o arquivo', async () => {
+      repository.findOne.mockResolvedValue({
+        id: 1,
+        data: { heroTitle: 'Moldes', aboutImageUrl: '/uploads/antiga.webp' },
+      });
+      await expect(service.removeAboutImage()).resolves.toEqual({
+        heroTitle: 'Moldes',
+      });
+      expect(storage.removeByUrl).toHaveBeenCalledWith('/uploads/antiga.webp');
     });
   });
 });

@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { SettingsController } from './settings.controller';
 import { translationsProvider } from '../translations/translations.mock';
 import { SettingsService } from './settings.service';
+import { StorageService } from '../storage/storage.service';
 
 describe('SettingsController', () => {
   let controller: SettingsController;
@@ -15,6 +16,7 @@ describe('SettingsController', () => {
       providers: [
         { provide: SettingsService, useValue: service },
         translationsProvider(),
+        { provide: StorageService, useValue: { saveImage: jest.fn() } },
       ],
     }).compile();
 

@@ -8,6 +8,7 @@ import { useSiteContext } from '../../contexts/SiteContext';
 import { useToast } from '../../contexts/ToastContext';
 import { pathAfterSave } from '../../utils/translations';
 import { useConfirm } from '../../contexts/ConfirmContext';
+import { AboutImageField } from '../../components/admin/AboutImageField';
 
 type Key = keyof SiteSettings;
 
@@ -115,7 +116,10 @@ export function Settings() {
 
     setSaving(true);
     try {
-      const res = await api.put('/settings', { ...form, whatsappNumber });
+      // A foto tem rota própria: não vai junto com os textos.
+      const { aboutImageUrl: _photo, ...texts } = form;
+      void _photo;
+      const res = await api.put('/settings', { ...texts, whatsappNumber });
       const current = mergeSettings(res.data);
       setForm(current);
       setSaved(current);
@@ -208,7 +212,17 @@ export function Settings() {
           <Field {...field('homeStoryText')} label="Bloco “Nossa história”" rows={5} maxLength={1000} />
         </Section>
 
-        <Section icon={<FileText className="h-6 w-6" />} title="Quem somos" description="Textos da página “Sobre nós”.">
+        <Section icon={<FileText className="h-6 w-6" />} title="Quem somos" description="Foto e textos da página “Sobre nós”.">
+          <AboutImageField
+            url={form.aboutImageUrl}
+            onChange={(data) => {
+              // A foto já foi salva: atualiza só ela, sem mexer nos textos em edição.
+              const photo = mergeSettings(data).aboutImageUrl;
+              setForm((current) => ({ ...current, aboutImageUrl: photo }));
+              setSaved((current) => ({ ...current, aboutImageUrl: photo }));
+              applySettings(data);
+            }}
+          />
           <Field {...field('aboutTitle')} label="Título da página" maxLength={160} required />
           <Field {...field('aboutIntro')} label="Texto de abertura" rows={3} maxLength={400} />
           <Field {...field('aboutStoryTitle')} label="Título da história" maxLength={120} />

@@ -47,6 +47,16 @@ describe('classify', () => {
       { area: 'clients', action: 'delete', targetId: ID },
     ],
     ['PUT', '/auth/password', { area: 'auth', action: 'password_change' }],
+    [
+      'POST',
+      '/settings/about-image',
+      { area: 'settings', action: 'image_add' },
+    ],
+    [
+      'DELETE',
+      '/settings/about-image',
+      { area: 'settings', action: 'image_remove' },
+    ],
     ['POST', '/ai-tokens', { area: 'ai-tokens', action: 'create' }],
     [
       'DELETE',

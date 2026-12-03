@@ -39,11 +39,13 @@ function describe(log: AuditLog): string {
     case 'delete':
       return `Excluiu ${thing}${name}`;
     case 'image_add':
+      if (log.area === 'settings') return 'Trocou a foto da página "Sobre nós"';
       if (log.area === 'news') return `Trocou a imagem da notícia${name}`;
       if (log.area === 'collections') return `Trocou a foto de capa da categoria${name}`;
       if (log.area === 'clients') return `Trocou o logo de${name}`;
       return `Adicionou uma foto ao produto${name}`;
     case 'image_remove':
+      if (log.area === 'settings') return 'Removeu a foto da página "Sobre nós"';
       if (log.area === 'news') return `Removeu a imagem da notícia${name}`;
       if (log.area === 'collections') return `Removeu a foto de capa da categoria${name}`;
       if (log.area === 'clients') return `Removeu o logo de${name}`;

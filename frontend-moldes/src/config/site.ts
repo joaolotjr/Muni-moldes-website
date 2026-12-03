@@ -37,6 +37,11 @@ export interface SiteSettings {
   aboutStory: string;
   // Rodapé
   footerText: string;
+  /**
+   * Foto da página "Sobre nós" (/uploads/...). Muda só pelo envio de foto em
+   * Configurações; vazio mostra a logo. Não vai no formulário de textos.
+   */
+  aboutImageUrl: string;
 }
 
 export const defaultSettings: SiteSettings = {
@@ -67,6 +72,7 @@ export const defaultSettings: SiteSettings = {
 
   footerText:
     'Fábrica de moldes para chocolate e confeitaria. Atendemos pedidos em quantidade para confeitarias, lojistas e revendedores.',
+  aboutImageUrl: '',
 };
 
 /**
