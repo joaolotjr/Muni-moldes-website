@@ -158,6 +158,7 @@ export const pt = {
   about: {
     eyebrow: 'Sobre nós',
     founder: 'A fundadora',
+    photoAlt: 'Bancada da oficina com moldes de silicone, bombons recém-desenformados e um caderno de desenhos de moldes',
     howTitle: 'Como trabalhamos',
     howText: 'O que você recebe em cada molde.',
     principles: [

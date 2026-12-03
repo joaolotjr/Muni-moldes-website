@@ -49,6 +49,11 @@ export function classify(method: string, path: string): Classified | null {
     return null;
   }
   if (area === 'settings') {
+    if (second === 'about-image') {
+      if (method === 'POST') return { area, action: 'image_add' };
+      if (method === 'DELETE') return { area, action: 'image_remove' };
+      return null;
+    }
     return method === 'PUT' ? { area, action: 'update' } : null;
   }
   if (!(area in TARGETS)) return null;

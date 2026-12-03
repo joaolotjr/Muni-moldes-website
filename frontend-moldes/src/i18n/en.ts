@@ -154,6 +154,7 @@ export const en: Messages = {
   about: {
     eyebrow: 'About us',
     founder: 'The founder',
+    photoAlt: 'Workshop bench with silicone molds, freshly unmolded bonbons and a sketchbook of mold designs',
     howTitle: 'How we work',
     howText: 'What you get in every mold.',
     principles: [

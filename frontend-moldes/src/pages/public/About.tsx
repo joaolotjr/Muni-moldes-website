@@ -1,6 +1,7 @@
 import { QuoteBand } from '../../components/public/QuoteBand';
 import { paragraphs } from '../../config/site';
 import { useI18n } from '../../i18n/I18nContext';
+import { API_URL } from '../../services/api';
 import { useSite } from '../../contexts/SiteContext';
 
 export function About() {
@@ -21,9 +22,16 @@ export function About() {
               {site.aboutIntro}
             </p>
           </div>
-          <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-white shadow-soft md:col-span-6 md:aspect-auto md:h-[26rem] lg:col-span-7">
-            <img src="/logo.png" alt={m.common.logoAlt} className="h-3/5 object-contain" />
-          </div>
+          {/* Foto enviada em Painel > Configurações > Quem somos; sem foto, a logo. */}
+          {site.aboutImageUrl ? (
+            <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-surface-high shadow-soft md:col-span-6 md:aspect-auto md:h-[26rem] lg:col-span-7">
+              <img src={`${API_URL}${site.aboutImageUrl}`} alt={m.about.photoAlt} className="h-full w-full object-cover" />
+            </div>
+          ) : (
+            <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-white shadow-soft md:col-span-6 md:aspect-auto md:h-[26rem] lg:col-span-7">
+              <img src="/logo.png" alt={m.common.logoAlt} className="h-3/5 object-contain" />
+            </div>
+          )}
         </section>
 
         {/* A fundadora */}
