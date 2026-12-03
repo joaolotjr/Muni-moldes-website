@@ -21,8 +21,9 @@ export function About() {
               {site.aboutIntro}
             </p>
           </div>
-          <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-white shadow-soft md:col-span-6 md:aspect-auto md:h-[26rem] lg:col-span-7">
-            <img src="/logo.png" alt={m.common.logoAlt} className="h-3/5 object-contain" />
+          <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-surface-high shadow-soft md:col-span-6 md:aspect-auto md:h-[26rem] lg:col-span-7">
+            {/* Foto de ambiente (gerada por IA para o MVP; trocar por uma foto real da fábrica). */}
+            <img src="/sobre-oficina.webp" alt={m.about.photoAlt} className="h-full w-full object-cover" />
           </div>
         </section>
 
