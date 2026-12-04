@@ -6,6 +6,7 @@ import { formatNewsDate, newsCategories } from '../../config/news';
 import { NewsCover } from '../../components/public/NewsCover';
 import { PageHeader } from '../../components/public/PageHeader';
 import type { NewsPost } from '../../types';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { useI18n } from '../../i18n/I18nContext';
 
 const PAGE_SIZE = 6;
@@ -36,6 +37,7 @@ export function News() {
   const [visible, setVisible] = useState(PAGE_SIZE);
   const { m, lp } = useI18n();
   const t = m.news;
+  usePageMeta({ title: m.meta.news, description: m.meta.newsDescription });
 
   const activeCategory = searchParams.get('categoria') || '';
 

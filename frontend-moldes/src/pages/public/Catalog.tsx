@@ -6,6 +6,7 @@ import { ProductCard } from '../../components/public/ProductCard';
 import { QuoteBand } from '../../components/public/QuoteBand';
 import type { Collection, Product } from '../../types';
 import { useI18n } from '../../i18n/I18nContext';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { collectionCover, collectionsOf, countByCollectionId, matchesSearch } from '../../utils/products';
 
 type SortKey = 'featured' | 'newest' | 'name';
@@ -48,6 +49,18 @@ export function Catalog() {
 
   const activeCollection = collections.find((c) => c.slug === activeSlug);
   const activeCover = activeCollection ? collectionCover(activeCollection, products) : null;
+
+  // Com categoria escolhida, o título e a descrição falam dela; o endereço
+  // oficial (canonical) continua sendo /catalogo, sem o filtro.
+  usePageMeta(
+    activeCollection
+      ? {
+          title: m.meta.collectionTitle(activeCollection.name),
+          description: m.meta.collectionDescription(activeCollection.name, countByCollection.get(activeCollection.slug) ?? 0),
+          image: activeCover ? `${API_URL}${activeCover}` : null,
+        }
+      : { title: m.meta.catalog, description: m.meta.catalogDescription },
+  );
 
   const visibleProducts = useMemo(() => {
     const term = search.trim().toLowerCase();

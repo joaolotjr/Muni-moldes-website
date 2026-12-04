@@ -7,6 +7,7 @@ import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import { Markdown } from '../../components/public/Markdown';
 import { QuoteBand } from '../../components/public/QuoteBand';
 import { useI18n } from '../../i18n/I18nContext';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import type { NewsPost } from '../../types';
 
 export function NewsArticle() {
@@ -15,6 +16,16 @@ export function NewsArticle() {
   const [loading, setLoading] = useState(true);
   const { m, lp } = useI18n();
   const t = m.news;
+  usePageMeta(
+    post
+      ? {
+          title: post.title,
+          description: post.excerpt || post.content,
+          image: post.cover_image_url ? `${API_URL}${post.cover_image_url}` : null,
+          type: 'article',
+        }
+      : { title: loading ? null : t.notFoundTitle, noindex: !loading },
+  );
 
   useEffect(() => {
     let cancelled = false;
