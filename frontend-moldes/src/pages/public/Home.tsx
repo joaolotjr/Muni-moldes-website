@@ -11,6 +11,8 @@ import { QuoteBand } from '../../components/public/QuoteBand';
 import type { Collection, Product } from '../../types';
 import { collectionCover, countByCollectionId } from '../../utils/products';
 import { useI18n } from '../../i18n/I18nContext';
+import { JsonLd } from '../../components/public/JsonLd';
+import { organizationLd } from '../../utils/structuredData';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { ClientsSection } from '../../components/public/ClientsSection';
 
@@ -85,6 +87,17 @@ export function Home() {
 
   return (
     <div className="flex-1">
+      <JsonLd
+        data={organizationLd({
+          origin: window.location.origin,
+          url: window.location.origin + lp('/'),
+          description: site.footerText,
+          whatsappNumber: site.whatsappNumber,
+          email: site.email,
+          instagramUrl: site.instagramUrl,
+          addressLines: site.addressLines,
+        })}
+      />
       {introVisible && <IntroSplash onDone={hideIntro} />}
 
       {/* Abertura */}
