@@ -7,6 +7,7 @@ import { saveSession, type SessionResponse } from '../../services/session';
 import { useToast } from '../../contexts/ToastContext';
 import { CodeInput } from '../../components/admin/CodeInput';
 import { RecoveryCodes } from '../../components/admin/RecoveryCodes';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { TwoFactorSetup } from '../../components/admin/TwoFactorSetup';
 
 /** Resposta do login: sessão aberta, ou o segundo passo que falta. */
@@ -24,6 +25,8 @@ const inputClass =
   'w-full rounded-lg border border-line bg-surface-low py-3.5 pl-12 text-base text-ink shadow-sm transition-colors placeholder:text-ink-soft/40 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 
 export function Login() {
+  // O painel não deve aparecer no Google.
+  usePageMeta({ title: 'Painel administrativo', noindex: true });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);

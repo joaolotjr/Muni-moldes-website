@@ -9,6 +9,21 @@ export const en: Messages = {
     title: 'Muni Moldes | Chocolate and confectionery mold factory',
     description:
       'Muni Moldes catalog: silicone molds for chocolate and confectionery made in Brazil. Wholesale for confectioners, retailers and resellers, with quotes over WhatsApp.',
+    catalog: 'Chocolate and confectionery mold catalog',
+    catalogDescription:
+      'Silicone molds for chocolate and confectionery, straight from the factory in Brazil. Browse the models and request a quote for the quantity you need.',
+    collectionTitle: (name: string) => `${name}: chocolate molds`,
+    collectionDescription: (name: string, count: number) =>
+      `${plural(count, 'silicone mold', 'silicone molds')} in the ${name} line, straight from the Muni Moldes factory. Request a quote on WhatsApp.`,
+    productDescription: (name: string, code: string | null | undefined, cavities: number | null | undefined) =>
+      `${name} silicone mold${code ? ` (code ${code})` : ''}${cavities ? `, ${plural(cavities, 'cavity', 'cavities')}` : ''}. Muni Moldes factory: wholesale and resale, with quotes over WhatsApp.`,
+    about: 'About us',
+    news: 'News',
+    newsDescription: 'New releases, events and tips for using Muni Moldes molds.',
+    contact: 'Contact',
+    contactDescription:
+      'Talk to the Muni Moldes factory on WhatsApp: quotes, questions about molds and bulk orders. We ship from Brazil.',
+    quote: 'Quote list',
   },
   lang: {
     label: 'Language',

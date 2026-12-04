@@ -2,12 +2,18 @@ import { QuoteBand } from '../../components/public/QuoteBand';
 import { paragraphs } from '../../config/site';
 import { useI18n } from '../../i18n/I18nContext';
 import { API_URL } from '../../services/api';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { useSite } from '../../contexts/SiteContext';
 
 export function About() {
   const site = useSite();
   const { m } = useI18n();
   const principles = m.about.principles;
+  usePageMeta({
+    title: m.meta.about,
+    description: site.aboutIntro,
+    image: site.aboutImageUrl ? `${API_URL}${site.aboutImageUrl}` : null,
+  });
   const story = paragraphs(site.aboutStory);
 
   return (
