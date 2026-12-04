@@ -44,6 +44,8 @@ export const pt = {
     about: 'Sobre nós',
     news: 'Notícias',
     contact: 'Contato',
+    quote: 'Orçamento',
+    menu: 'Menu',
     main: 'Principal',
     openMenu: 'Abrir menu',
     closeMenu: 'Fechar menu',
@@ -69,6 +71,7 @@ export const pt = {
   quoteList: {
     label: 'Lista de orçamento',
     labelWithCount: (n: number) => `Lista de orçamento: ${plural(n, 'modelo', 'modelos')}`,
+    viewBar: 'Ver orçamento',
   },
   footer: {
     navigation: 'Navegação',
@@ -83,6 +86,11 @@ export const pt = {
   intro: { tagline: 'Fábrica de moldes' },
   home: {
     exploreCatalog: 'Explorar catálogo',
+    searchPlaceholder: 'Buscar molde ou código (ex.: MM-0001)...',
+    searchAction: 'Buscar',
+    linesShortcut: 'Ver todas as linhas',
+    catalogStats: (molds: number, lines: number) =>
+      `${plural(molds, 'molde', 'moldes')} em ${plural(lines, 'linha', 'linhas')}`,
     whyTitle: 'Por que comprar da fábrica',
     differentials: [
       { title: 'Fabricação própria', text: 'Os moldes são produzidos na nossa fábrica, com acabamento conferido peça a peça.' },
@@ -131,6 +139,10 @@ export const pt = {
     sortFeatured: 'Destaques',
     sortNewest: 'Mais recentes',
     sortName: 'Nome (A a Z)',
+    viewGrid: 'Visualização em grade',
+    viewList: 'Visualização em lista técnica',
+    minShort: (n: number) => `Mín. ${n} un.`,
+    clearSearch: 'Limpar busca',
     emptyTitle: 'Nenhum molde encontrado',
     emptyText:
       'Não há moldes para a busca ou a linha selecionada. Se procura um modelo específico, fale com a gente.',
@@ -148,6 +160,8 @@ export const pt = {
     notFoundText: 'Este molde não existe ou saiu do catálogo. Veja os modelos disponíveis.',
     breadcrumb: 'Você está em',
     viewPhoto: (n: number) => `Ver foto ${n}`,
+    zoomOpen: 'Ampliar foto',
+    zoomClose: 'Fechar ampliação',
     specsTitle: 'Especificações técnicas',
     specs: {
       code: 'Código',

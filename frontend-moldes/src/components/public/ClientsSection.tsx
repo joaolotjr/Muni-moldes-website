@@ -4,7 +4,6 @@ import { api, API_URL } from '../../services/api';
 import { useI18n } from '../../i18n/I18nContext';
 import type { Client } from '../../types';
 
-/** Quantos depoimentos aparecem na home, no máximo. */
 const MAX_TESTIMONIALS = 2;
 
 function sectionTitle(clients: Client[], titles: { both: string; partners: string; clients: string }) {
@@ -14,7 +13,6 @@ function sectionTitle(clients: Client[], titles: { both: string; partners: strin
   return hasPartners ? titles.partners : titles.clients;
 }
 
-/** Um logo (ou, sem ele, o nome) com o link do cliente quando houver. */
 function ClientMark({ client }: { client: Client }) {
   const content = client.logo_url ? (
     <img
@@ -24,17 +22,19 @@ function ClientMark({ client }: { client: Client }) {
       className="max-h-full max-w-full object-contain"
     />
   ) : (
-    <span className="text-center font-serif text-base font-semibold leading-snug text-ink-soft">{client.name}</span>
+    <span className="text-center font-serif text-sm font-semibold leading-snug text-ink-soft sm:text-base">
+      {client.name}
+    </span>
   );
   const className =
-    'flex h-24 items-center justify-center rounded-xl border border-line-soft bg-white px-5 py-4 transition-colors';
+    'flex h-20 items-center justify-center rounded-lg border border-line bg-white px-4 py-3 transition-colors sm:h-24 sm:px-5';
   return client.link ? (
     <a
       href={client.link}
       target="_blank"
       rel="noopener noreferrer"
       title={client.city ? `${client.name} · ${client.city}` : client.name}
-      className={`${className} hover:border-primary-soft`}
+      className={`${className} hover:border-primary`}
     >
       {content}
     </a>
@@ -45,10 +45,6 @@ function ClientMark({ client }: { client: Client }) {
   );
 }
 
-/**
- * Faixa de clientes e parceiros da home. Só aparece quando há cadastro ativo;
- * a API devolve os ativos, na ordem definida no painel.
- */
 export function ClientsSection() {
   const [clients, setClients] = useState<Client[]>([]);
   const { m } = useI18n();
@@ -65,40 +61,41 @@ export function ClientsSection() {
   const testimonials = clients.filter((client) => client.testimonial).slice(0, MAX_TESTIMONIALS);
 
   return (
-    <section className="container-page py-14 sm:py-24" aria-labelledby="clients-title">
-      <div className="text-center">
-        <h2 id="clients-title" className="heading-2">{sectionTitle(clients, m.clients)}</h2>
-        <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-primary-soft" />
-      </div>
-
-      {/* Centralizado: com poucos cadastros, os logos não ficam encostados à esquerda. */}
-      <ul className="mx-auto mt-10 flex max-w-5xl flex-wrap justify-center gap-3 sm:mt-14 sm:gap-5">
-        {clients.map((client) => (
-          <li key={client.id} className="w-[calc(50%-0.375rem)] sm:w-52">
-            <ClientMark client={client} />
-          </li>
-        ))}
-      </ul>
-
-      {testimonials.length > 0 && (
-        <div
-          className={`mx-auto mt-10 grid gap-5 sm:mt-14 ${testimonials.length > 1 ? 'max-w-5xl md:grid-cols-2' : 'max-w-2xl'}`}
-        >
-          {testimonials.map((client) => (
-            <figure key={client.id} className="card flex flex-col p-6 sm:p-8">
-              <Quote className="h-6 w-6 text-primary-soft" aria-hidden="true" />
-              <blockquote className="mt-4 flex-1 font-serif text-lg leading-relaxed text-ink">
-                {client.testimonial}
-              </blockquote>
-              <figcaption className="mt-5 text-sm text-ink-soft">
-                {client.testimonial_author && <span className="font-semibold text-ink">{client.testimonial_author}</span>}
-                {client.testimonial_author && (client.testimonial_role || client.name) && ' · '}
-                {[client.testimonial_role, client.name].filter(Boolean).join(', ')}
-              </figcaption>
-            </figure>
-          ))}
+    <section className="border-t border-line bg-surface-low" aria-labelledby="clients-title">
+      <div className="container-page py-12 sm:py-20">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow">{m.intro.tagline}</p>
+            <h2 id="clients-title" className="heading-2 mt-2">{sectionTitle(clients, m.clients)}</h2>
+          </div>
         </div>
-      )}
+
+        <ul className="mt-7 grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {clients.map((client) => (
+            <li key={client.id}>
+              <ClientMark client={client} />
+            </li>
+          ))}
+        </ul>
+
+        {testimonials.length > 0 && (
+          <div className={`mt-8 grid gap-4 sm:mt-12 ${testimonials.length > 1 ? 'md:grid-cols-2' : 'max-w-2xl'}`}>
+            {testimonials.map((client) => (
+              <figure key={client.id} className="card flex flex-col border-l-4 border-l-primary p-6 sm:p-8">
+                <Quote className="h-5 w-5 text-primary-soft" aria-hidden="true" />
+                <blockquote className="mt-4 flex-1 font-serif text-base leading-[1.7] text-ink sm:text-lg sm:leading-[1.75]">
+                  “{client.testimonial}”
+                </blockquote>
+                <figcaption className="mt-5 border-t border-line-soft pt-3.5 font-mono text-xs leading-relaxed text-ink-soft">
+                  {client.testimonial_author && <span className="font-semibold text-ink">{client.testimonial_author}</span>}
+                  {client.testimonial_author && (client.testimonial_role || client.name) && ' · '}
+                  {[client.testimonial_role, client.name].filter(Boolean).join(', ')}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

@@ -1,41 +1,43 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { WhatsAppIcon } from '../icons/WhatsAppIcon';
 import { useI18n } from '../../i18n/I18nContext';
 import { useSite } from '../../contexts/SiteContext';
 
-// Bloco de chamada para orçamento, usado no fim das páginas.
+// Faixa editorial de orçamento em verde-sálvia escuro, com contraste frente ao rodapé cacau.
 export function QuoteBand() {
   const site = useSite();
   const { m, lp } = useI18n();
   return (
-    <section className="container-page pb-16 pt-4 sm:pb-24">
-      <div className="relative flex flex-col gap-8 overflow-hidden rounded-3xl bg-primary-dark px-6 py-10 text-white sm:px-12 sm:py-14 lg:flex-row lg:items-center lg:justify-between lg:px-20 lg:py-20">
-        <div className="relative z-10 max-w-xl">
-          <h2 className="heading-2">{m.quoteBand.title}</h2>
-          <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">{m.quoteBand.text}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+    <section className="border-t border-line bg-secondary-dark text-surface">
+      <div className="container-page py-12 sm:py-16 lg:py-20">
+        <div className="grid items-center gap-8 border border-white/15 bg-white/[0.03] p-6 sm:p-10 lg:grid-cols-12 lg:p-14">
+          <div className="lg:col-span-8">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-secondary-soft">
+              {site.heroBadge || m.intro.tagline}
+            </p>
+            <h2 className="heading-2 mt-3.5 text-surface">{m.quoteBand.title}</h2>
+            <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-surface/80 sm:text-base sm:leading-[1.75]">
+              {m.quoteBand.text}
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col">
             <a
               href={site.quoteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn bg-white text-primary-dark shadow-soft hover:bg-primary-pale"
+              className="btn bg-surface text-cocoa hover:bg-primary-pale"
             >
               <WhatsAppIcon className="h-4 w-4" />
               {m.common.askQuote}
             </a>
-            <Link to={lp('/catalogo')} className="btn border-white/40 text-white hover:border-white hover:bg-white/10">
+            <Link
+              to={lp('/catalogo')}
+              className="btn border-white/30 text-surface hover:border-surface hover:bg-white/10"
+            >
               {m.common.viewCatalog}
+              <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
-        </div>
-
-        {/* Amostras de cor, só decorativas */}
-        <div className="relative z-10 hidden shrink-0 gap-6 md:flex" aria-hidden="true">
-          <div className="flex h-28 w-28 items-center justify-center rounded-full border border-white/10 bg-white/5 lg:h-32 lg:w-32">
-            <div className="h-20 w-20 rounded-full bg-linear-to-br from-primary-soft to-primary lg:h-24 lg:w-24" />
-          </div>
-          <div className="mt-12 flex h-28 w-28 items-center justify-center rounded-full border border-white/10 bg-white/5 lg:h-32 lg:w-32">
-            <div className="h-20 w-20 rounded-full bg-linear-to-br from-[#accec5] to-secondary lg:h-24 lg:w-24" />
           </div>
         </div>
       </div>
