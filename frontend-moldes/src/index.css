@@ -205,6 +205,25 @@ body {
     transform: none;
   }
 }
+@keyframes muni-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.clients-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: muni-marquee var(--marquee-duration, 36s) linear infinite;
+}
+.clients-marquee:hover .clients-marquee-track,
+.clients-marquee:focus-within .clients-marquee-track {
+  animation-play-state: paused;
+}
 
 .intro-cover {
   animation: muni-cover-out 2000ms ease-in-out both;
@@ -251,7 +270,8 @@ body {
   .intro-step,
   .intro-line,
   .hero-cascade,
-  .quote-bar-enter {
+  .quote-bar-enter,
+  .clients-marquee-track {
     animation: none !important;
   }
 }
