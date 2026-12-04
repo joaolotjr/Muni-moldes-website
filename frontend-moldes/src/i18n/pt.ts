@@ -86,7 +86,7 @@ export const pt = {
   intro: { tagline: 'Fábrica de moldes' },
   home: {
     exploreCatalog: 'Explorar catálogo',
-    searchPlaceholder: 'Buscar molde ou código (ex.: MM-0001)...',
+    searchPlaceholder: 'Buscar por molde ou código',
     searchAction: 'Buscar',
     linesShortcut: 'Ver todas as linhas',
     catalogStats: (molds: number, lines: number) =>
@@ -128,7 +128,7 @@ export const pt = {
     eyebrow: 'Catálogo',
     title: 'Catálogo de moldes',
     text: 'Escolha os modelos e peça o orçamento da quantidade que você precisa.',
-    searchPlaceholder: 'Buscar por nome ou código...',
+    searchPlaceholder: 'Buscar por molde ou código',
     searchLabel: 'Buscar pelo nome do molde',
     filterLabel: 'Filtrar por linha',
     all: 'Todos os moldes',

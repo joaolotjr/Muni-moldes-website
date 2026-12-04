@@ -81,7 +81,7 @@ export const en: Messages = {
   intro: { tagline: 'Mold factory' },
   home: {
     exploreCatalog: 'Explore the catalog',
-    searchPlaceholder: 'Search mold or code (e.g. MM-0001)...',
+    searchPlaceholder: 'Search by mold or code',
     searchAction: 'Search',
     linesShortcut: 'View all lines',
     catalogStats: (molds: number, lines: number) =>
@@ -123,7 +123,7 @@ export const en: Messages = {
     eyebrow: 'Catalog',
     title: 'Mold catalog',
     text: 'Pick the models and request a quote for the quantity you need.',
-    searchPlaceholder: 'Search by name or code...',
+    searchPlaceholder: 'Search by mold or code',
     searchLabel: 'Search molds by name',
     filterLabel: 'Filter by line',
     all: 'All molds',
