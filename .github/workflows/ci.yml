@@ -140,7 +140,7 @@ jobs:
       - name: A API sobe em produção, aplica as migrações e responde no /health
         run: |
           docker run -d --name api --network host \
-            -e NODE_ENV=production -e CORS_ORIGINS=http://localhost \
+            -e NODE_ENV=production -e CORS_ORIGINS=http://localhost -e SITE_URL=http://localhost \
             -e DB_HOST=localhost -e DB_PORT=5432 -e DB_USER=ci -e DB_PASSWORD=ci -e DB_NAME=ci \
             -e JWT_SECRET=segredo-apenas-para-o-teste-de-integracao-continua \
             -e TOTP_ENCRYPTION_KEY="$(openssl rand -base64 32)" \
@@ -163,7 +163,7 @@ jobs:
         run: |
           set +e
           output=$(timeout 60 docker run --rm --network host \
-            -e NODE_ENV=production -e CORS_ORIGINS=http://localhost -e PORT=3334 \
+            -e NODE_ENV=production -e CORS_ORIGINS=http://localhost -e SITE_URL=http://localhost -e PORT=3334 \
             -e DB_HOST=localhost -e DB_PORT=5432 -e DB_USER=ci -e DB_PASSWORD=ci -e DB_NAME=ci \
             -e JWT_SECRET=segredo-apenas-para-o-teste-de-integracao-continua \
             muni-api:ci 2>&1)
