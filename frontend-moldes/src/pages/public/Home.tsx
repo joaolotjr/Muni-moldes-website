@@ -11,6 +11,7 @@ import { QuoteBand } from '../../components/public/QuoteBand';
 import type { Collection, Product } from '../../types';
 import { collectionCover, countByCollectionId } from '../../utils/products';
 import { useI18n } from '../../i18n/I18nContext';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { ClientsSection } from '../../components/public/ClientsSection';
 
 // Ícone e cor de cada diferencial; os textos estão em i18n (home.differentials), na mesma ordem.
@@ -36,6 +37,8 @@ const collectionVeils = [
 export function Home() {
   const site = useSite();
   const { m, lp } = useI18n();
+  // Página inicial: título e descrição padrão do site (i18n meta.title/description).
+  usePageMeta({});
   const differentials = m.home.differentials.map((text, index) => ({ ...differentialStyles[index], ...text }));
   const steps = m.home.steps;
   // Decidido uma vez, na montagem: a abertura não volta ao navegar entre páginas.

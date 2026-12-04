@@ -4,6 +4,7 @@ import { PageHeader } from '../../components/public/PageHeader';
 import { InstagramIcon } from '../../components/icons/InstagramIcon';
 import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import { useI18n } from '../../i18n/I18nContext';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { useSite } from '../../contexts/SiteContext';
 
 function Channel({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
@@ -24,6 +25,7 @@ export function Contact() {
   const site = useSite();
   const { m } = useI18n();
   const t = m.contact;
+  usePageMeta({ title: m.meta.contact, description: m.meta.contactDescription });
   const subjects = t.subjects;
   const [form, setForm] = useState({ name: '', company: '', city: '', subject: subjects[0], message: '' });
 

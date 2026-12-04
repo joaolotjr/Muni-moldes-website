@@ -8,6 +8,7 @@ import { useConfirm } from '../../contexts/ConfirmContext';
 import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import { clampQuantity, MAX_QUANTITY, quoteMessageFor } from '../../utils/quote';
 import { useI18n } from '../../i18n/I18nContext';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import type { Product } from '../../types';
 
 const fieldClass = 'field';
@@ -19,6 +20,8 @@ export function QuoteList() {
   const [removedNames, setRemovedNames] = useState<string[]>([]);
   const { m, lp } = useI18n();
   const t = m.quote;
+  // A lista é de cada visitante: não faz sentido no Google.
+  usePageMeta({ title: m.meta.quote, noindex: true });
 
   // Confere a lista com o catálogo atual: tira o que saiu e atualiza nomes e códigos.
   useEffect(() => {

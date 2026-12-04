@@ -12,6 +12,22 @@ export const pt = {
     title: 'Muni Moldes | Fábrica de moldes para chocolate e confeitaria',
     description:
       'Catálogo da Muni Moldes, fábrica de moldes para chocolate e confeitaria. Atendimento a confeitarias, lojistas e revendedores, com orçamento por WhatsApp.',
+    /** Títulos e descrições por página (o nome do site é acrescentado no título). */
+    catalog: 'Catálogo de moldes para chocolate e confeitaria',
+    catalogDescription:
+      'Moldes de silicone para chocolate e confeitaria, direto da fábrica. Veja os modelos e peça o orçamento da quantidade que você precisa.',
+    collectionTitle: (name: string) => `${name}: moldes para chocolate`,
+    collectionDescription: (name: string, count: number) =>
+      `${plural(count, 'molde', 'moldes')} de silicone da linha ${name}, direto da fábrica Muni Moldes. Peça o orçamento pelo WhatsApp.`,
+    productDescription: (name: string, code: string | null | undefined, cavities: number | null | undefined) =>
+      `Molde de silicone ${name}${code ? ` (código ${code})` : ''}${cavities ? `, ${plural(cavities, 'cavidade', 'cavidades')}` : ''}. Fábrica Muni Moldes: atacado e revenda, com orçamento pelo WhatsApp.`,
+    about: 'Sobre nós',
+    news: 'Notícias',
+    newsDescription: 'Lançamentos, eventos e dicas de uso dos moldes da Muni Moldes.',
+    contact: 'Contato',
+    contactDescription:
+      'Fale com a fábrica Muni Moldes pelo WhatsApp: orçamentos, dúvidas sobre moldes e pedidos em quantidade.',
+    quote: 'Lista de orçamento',
   },
   lang: {
     label: 'Idioma',

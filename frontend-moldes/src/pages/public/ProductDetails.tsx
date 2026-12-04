@@ -6,10 +6,11 @@ import { useSite } from '../../contexts/SiteContext';
 import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import { ProductCard } from '../../components/public/ProductCard';
 import type { Product } from '../../types';
-import { collectionsOf, secondaryCollectionsOf } from '../../utils/products';
+import { collectionsOf, productCover, secondaryCollectionsOf } from '../../utils/products';
 import { useQuote } from '../../contexts/QuoteContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useI18n } from '../../i18n/I18nContext';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { clampQuantity, MAX_QUANTITY } from '../../utils/quote';
 
 export function ProductDetails() {
@@ -23,6 +24,20 @@ export function ProductDetails() {
   const { add, has, items, count } = useQuote();
   const { showToast } = useToast();
   const [quantityInput, setQuantityInput] = useState<string | null>(null);
+
+  // Título com o nome do molde; descrição com a do produto ou, sem ela, uma
+  // montada com nome, código e cavidades. Foto: a capa do produto.
+  const cover = product ? productCover(product) : null;
+  usePageMeta(
+    product
+      ? {
+          title: product.code ? `${product.name} (${product.code})` : product.name,
+          description: product.description || m.meta.productDescription(product.name, product.code, product.cavities),
+          image: cover ? `${API_URL}${cover}` : null,
+          type: 'product',
+        }
+      : { title: loading ? null : m.product.notFoundTitle, noindex: !loading },
+  );
 
   useEffect(() => {
     const fetchProduct = async () => {

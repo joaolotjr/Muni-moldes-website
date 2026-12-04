@@ -3,6 +3,7 @@ import { Link, Navigate, Outlet } from 'react-router-dom';
 import { ExternalLink, Menu } from 'lucide-react';
 import { useIdleLogout } from '../../hooks/useIdleLogout';
 import { useSessionUser } from '../../services/session';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { AdminSidebar } from './AdminSidebar';
 
 function initials(name: string | null | undefined) {
@@ -12,6 +13,8 @@ function initials(name: string | null | undefined) {
 }
 
 export function AdminLayout() {
+  // O painel não deve aparecer no Google.
+  usePageMeta({ title: 'Painel administrativo', noindex: true });
   const [menuOpen, setMenuOpen] = useState(false);
   const user = useSessionUser();
   useIdleLogout();
