@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, Languages } from 'lucide-react';
+import { ChevronDown, ExternalLink, Languages } from 'lucide-react';
 import { api } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { useToast } from '../../contexts/ToastContext';
@@ -33,7 +33,6 @@ const emptyMessages: Record<TranslationStatus, string> = {
   reviewed: 'Nenhuma tradução revisada ainda.',
 };
 
-/** Todas as traduções do site, por situação, para revisar em sequência. */
 export function TranslationsReview() {
   const user = useSessionUser();
   const { showToast } = useToast();
@@ -51,7 +50,6 @@ export function TranslationsReview() {
     [user],
   );
 
-  // A carga começa no clique do filtro (setLoading), não dentro do efeito.
   const changeStatus = (next: TranslationStatus) => {
     if (next === status) return;
     setLoading(true);
@@ -71,7 +69,6 @@ export function TranslationsReview() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, type]);
 
-  // Agrupadas por conteúdo, na ordem em que aparecem.
   const groups = useMemo(() => {
     const map = new Map<string, Translation[]>();
     for (const row of rows) {
@@ -87,8 +84,9 @@ export function TranslationsReview() {
   return (
     <div className="flex flex-col gap-6 md:gap-8">
       <header>
-        <h1 className="heading-2">Traduções</h1>
-        <p className="mt-2 max-w-3xl text-ink-soft">
+        <p className="eyebrow">Sistema</p>
+        <h1 className="heading-2 mt-1.5">Traduções</h1>
+        <p className="mt-2 max-w-3xl text-sm leading-[1.7] text-ink-soft sm:text-base">
           O site em inglês usa a tradução automática do que é escrito em português. Confira cada texto e
           corrija o que precisar: o que você aprovar não é trocado por outra tradução automática.
         </p>
@@ -96,46 +94,57 @@ export function TranslationsReview() {
 
       <TranslationStatusNotice summary={summary} />
 
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Situação">
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={status === tab}
-              onClick={() => changeStatus(tab)}
-              className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors ${
-                status === tab ? 'border-primary bg-primary text-white' : 'border-line bg-white text-ink-soft hover:text-primary'
-              }`}
-            >
-              {translationStatusLabels[tab]}
-              {summary && <span className="ml-2 opacity-80">{summary.counts[tab]}</span>}
-            </button>
-          ))}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0" role="tablist" aria-label="Situação">
+          {tabs.map((tab) => {
+            const active = status === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => changeStatus(tab)}
+                className={`flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'border-cocoa bg-cocoa text-surface'
+                    : 'border-line bg-white text-ink-soft hover:border-primary hover:text-primary'
+                }`}
+              >
+                {translationStatusLabels[tab]}
+                {summary && (
+                  <span className={`font-mono text-[11px] ${active ? 'text-primary-soft' : 'text-outline'}`}>
+                    {summary.counts[tab]}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
+
         {allowedTypes.length > 1 && (
-          <label className="flex items-center gap-3 text-sm text-ink-soft">
-            Mostrar
+          <div className="relative w-full sm:w-52">
             <select
               value={type}
               onChange={(e) => changeType(e.target.value as '' | TranslatableType)}
-              className="input min-h-11 w-auto cursor-pointer bg-white py-2"
+              aria-label="Filtrar por tipo de conteúdo"
+              className="input h-10 appearance-none bg-white py-2 pr-9 text-sm"
             >
-              <option value="">Tudo</option>
+              <option value="">Todos os tipos</option>
               {allowedTypes.map((t) => (
                 <option key={t} value={t}>{typeLabels[t]}</option>
               ))}
             </select>
-          </label>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
+          </div>
         )}
       </div>
 
       {loading ? (
-        <p className="py-10 text-center text-ink-soft">Carregando traduções...</p>
+        <p className="py-12 text-center text-sm text-ink-soft">Carregando traduções...</p>
       ) : groups.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-line bg-white px-6 py-12 text-center">
-          <Languages className="h-8 w-8 text-outline" />
+        <div className="flex flex-col items-center rounded-xl border border-line bg-white px-6 py-14 text-center">
+          <Languages className="h-7 w-7 text-outline" />
           <p className="mt-3 font-serif text-lg font-semibold">{emptyMessages[status]}</p>
         </div>
       ) : (
@@ -144,13 +153,18 @@ export function TranslationsReview() {
           return (
             <section key={`${first.entity_type}:${first.entity_id}`} className="flex flex-col gap-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-serif text-xl font-semibold">
-                  <span className="mr-2 text-sm font-sans font-semibold tracking-[0.05em] text-ink-soft">{first.type_label}</span>
+                <h2 className="font-serif text-lg font-semibold sm:text-xl">
+                  <span className="mr-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-outline">
+                    {first.type_label}
+                  </span>
                   {first.entity_title ?? 'Conteúdo excluído'}
                 </h2>
-                <Link to={editPath(first.entity_type, first.entity_id)} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+                <Link
+                  to={editPath(first.entity_type, first.entity_id)}
+                  className="inline-flex min-h-10 items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-primary hover:underline"
+                >
                   Editar em português
-                  <ExternalLink className="h-4 w-4" />
+                  <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
               </div>
               {group.map((row) => (

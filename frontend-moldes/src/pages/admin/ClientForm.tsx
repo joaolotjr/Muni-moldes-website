@@ -8,7 +8,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { pathAfterSave } from '../../utils/translations';
 import { clientTypeLabels, type Client, type ClientType } from '../../types';
 
-const labelClass = 'mb-2 ml-1 block text-[13px] font-semibold tracking-[0.05em] text-ink-soft';
+const labelClass = 'label-caps';
 /** Igual a TESTIMONIAL_MAX_LENGTH no backend. */
 const TESTIMONIAL_MAX = 400;
 
@@ -134,20 +134,21 @@ export function ClientForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-line/30 bg-white shadow-soft">
-      <header className="flex items-start justify-between gap-4 border-b border-line-soft/50 px-5 pb-4 pt-6 sm:px-10 sm:pt-10">
+    <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-line bg-white">
+      <header className="flex items-start justify-between gap-4 border-b border-line bg-surface-low px-5 py-5 sm:px-8 sm:py-6">
         <div>
-          <h1 className="heading-2">{id ? 'Editar cadastro' : 'Novo cliente ou parceiro'}</h1>
-          <p className="mt-2 text-ink-soft">
+          <p className="eyebrow">Conteúdo</p>
+          <h1 className="heading-2 mt-1">{id ? 'Editar cadastro' : 'Novo cliente ou parceiro'}</h1>
+          <p className="mt-2 text-sm leading-[1.65] text-ink-soft">
             Antes de publicar, tenha a autorização da empresa para usar o nome, o logo e o depoimento.
           </p>
         </div>
         <Link to="/admin/clientes" aria-label="Fechar" className="icon-btn text-ink-soft">
-          <X className="h-6 w-6" />
+          <X className="h-5 w-5" />
         </Link>
       </header>
 
-      <div className="flex flex-col gap-6 p-5 sm:p-10">
+      <div className="flex flex-col gap-6 p-5 sm:p-8">
         <div className="grid gap-6 sm:grid-cols-[1fr_12rem]">
           <div>
             <label htmlFor="client-name" className={labelClass}>Nome da empresa</label>

@@ -15,10 +15,10 @@ import type { NewsCategory, NewsPost, NewsStatus } from '../../types';
 
 const MAX_TAGS = 10;
 
-const panelClass = 'rounded-xl border border-line-soft bg-white p-5 shadow-soft sm:p-6';
-const labelClass = 'mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-ink-soft';
+const panelClass = 'panel';
+const labelClass = 'label-caps';
 const inputClass =
-  'w-full rounded border border-line bg-surface-low px-3 py-2.5 text-base text-ink transition-colors placeholder:text-line focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+  'w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-base text-ink transition-colors placeholder:text-outline/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 
 function ToolbarButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (

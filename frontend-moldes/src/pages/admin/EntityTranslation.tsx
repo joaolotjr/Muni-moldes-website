@@ -54,9 +54,9 @@ export function EntityTranslation() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-sm font-semibold tracking-[0.05em] text-ink-soft">Salvo em português</p>
-          <h1 className="heading-2 mt-1">Versão em inglês{title ? `: ${title}` : ''}</h1>
-          <p className="mt-2 max-w-2xl text-ink-soft">
+          <p className="eyebrow">Salvo em português</p>
+          <h1 className="heading-2 mt-1.5">Versão em inglês{title ? `: ${title}` : ''}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-[1.7] text-ink-soft sm:text-base">
             Confira como o texto aparece no site em inglês. Corrija o que precisar e aprove; o que ficar sem
             revisão já aparece no site assim mesmo.
           </p>

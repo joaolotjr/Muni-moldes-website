@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp, FolderTree, Pencil, Plus, Trash2 } from 'lucide-react';
-import { api } from '../../services/api';
+import { api, API_URL } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
@@ -26,7 +26,6 @@ export function CollectionsList() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Total de produtos em cada categoria e quantos a têm como principal.
   const countByCollection = useMemo(() => countByCollectionId(products), [products]);
   const principalCount = useMemo(() => {
     const counts = new Map<string, number>();
@@ -38,7 +37,6 @@ export function CollectionsList() {
 
   const [savingOrder, setSavingOrder] = useState(false);
 
-  // Troca a categoria de lugar com a vizinha e grava a ordem nova.
   const move = async (index: number, direction: -1 | 1) => {
     const target = index + direction;
     if (target < 0 || target >= collections.length) return;
@@ -79,96 +77,108 @@ export function CollectionsList() {
   };
 
   return (
-    <div className="flex flex-col gap-6 md:gap-10">
+    <div className="flex flex-col gap-6 md:gap-8">
       <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="heading-2">Gerenciamento de categorias</h1>
-          <p className="mt-2 text-ink-soft">As categorias organizam os moldes; no site elas aparecem como linhas de produto.</p>
+          <p className="eyebrow">Catálogo</p>
+          <h1 className="heading-2 mt-1.5">Gerenciamento de categorias</h1>
+          <p className="mt-2 text-sm leading-[1.7] text-ink-soft sm:text-base">
+            As categorias organizam os moldes; no site elas aparecem como linhas de produto.
+          </p>
         </div>
         <Link to="/admin/colecoes/nova" className="btn btn-primary btn-plain w-full md:w-auto">
-          <Plus className="h-5 w-5" />
+          <Plus className="h-4 w-4" />
           Nova categoria
         </Link>
       </header>
 
-      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-soft">
-        <div className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-line bg-surface-low px-4 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft sm:px-6">
+      <div className="overflow-hidden rounded-xl border border-line bg-white">
+        <div className="hidden grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-line bg-surface-low px-6 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-outline sm:grid">
           <div>Nome da categoria</div>
           <div className="text-right">Produtos</div>
-          <div className="text-right">Ações</div>
+          <div className="w-40 text-right">Ações</div>
         </div>
 
         {loading ? (
-          <p className="px-6 py-10 text-center text-ink-soft">Carregando categorias...</p>
+          <p className="px-6 py-12 text-center text-sm text-ink-soft">Carregando categorias...</p>
         ) : collections.length === 0 ? (
-          <div className="px-6 py-12 text-center">
+          <div className="px-6 py-14 text-center">
             <p className="font-serif text-lg font-semibold">Nenhuma categoria cadastrada ainda</p>
-            <p className="mt-2 text-sm text-ink-soft">Crie a primeira em "Nova categoria".</p>
+            <p className="mt-2.5 text-sm leading-[1.7] text-ink-soft">Crie a primeira em "Nova categoria".</p>
           </div>
         ) : (
-          <ul>
+          <ul className="divide-y divide-line-soft">
             {collections.map((collection, index) => {
               const count = countByCollection.get(collection.id) ?? 0;
               const principalOf = principalCount.get(collection.id) ?? 0;
               const active = collection.is_active !== false;
               return (
-                <li key={collection.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-line px-4 py-4 transition-colors last:border-b-0 hover:bg-surface-mid sm:px-6">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-surface-mid text-primary">
-                      <FolderTree className="h-5 w-5" />
+                <li
+                  key={collection.id}
+                  className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-surface-low/75 sm:grid sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-4 sm:px-6"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line-soft bg-surface-low text-primary">
+                      {collection.cover_url ? (
+                        <img src={`${API_URL}${collection.cover_url}`} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <FolderTree className="h-5 w-5" />
+                      )}
                     </span>
                     <div className="min-w-0">
-                      <Link to={`/admin/colecoes/${collection.id}`} className="block truncate font-medium hover:text-primary">
+                      <Link to={`/admin/colecoes/${collection.id}`} className="block truncate text-[15px] font-semibold leading-snug hover:text-primary">
                         {collection.name}
                       </Link>
-                      <p className="truncate text-sm text-ink-soft">
+                      <p className="mt-0.5 truncate font-mono text-[11px] text-outline">
                         /{collection.slug}
-                        {!active && <span className="ml-2 font-semibold text-outline">· Inativa</span>}
+                        {!active && <span className="ml-2 font-semibold text-primary">· Inativa</span>}
                       </p>
                     </div>
                   </div>
-                  <span className={`status-chip border border-line bg-surface ${count === 0 ? 'text-outline/70' : 'text-ink-soft'}`}>
-                    {count} {count === 1 ? 'item' : 'itens'}
-                  </span>
-                  <div className="flex justify-end gap-1">
-                    <button
-                      type="button"
-                      onClick={() => move(index, -1)}
-                      disabled={index === 0 || savingOrder}
-                      aria-label={`Subir ${collection.name}`}
-                      title="Subir na ordem"
-                      className="icon-btn"
-                    >
-                      <ArrowUp className="h-5 w-5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => move(index, 1)}
-                      disabled={index === collections.length - 1 || savingOrder}
-                      aria-label={`Descer ${collection.name}`}
-                      title="Descer na ordem"
-                      className="icon-btn"
-                    >
-                      <ArrowDown className="h-5 w-5" />
-                    </button>
-                    <Link to={`/admin/colecoes/${collection.id}`} aria-label={`Editar ${collection.name}`} title="Editar" className="icon-btn">
-                      <Pencil className="h-5 w-5" />
-                    </Link>
-                    {/* Só categoria vazia pode ser excluída */}
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(collection)}
-                      disabled={principalOf > 0}
-                      aria-label={`Excluir ${collection.name}`}
-                      title={
-                        principalOf > 0
-                          ? 'É a categoria principal de algum produto: troque a principal desses produtos antes'
-                          : 'Excluir categoria'
-                      }
-                      className="icon-btn hover:bg-[#ffdad6] hover:text-[#ba1a1a]"
-                    >
-                      <Trash2 className="h-5 w-5" />
-                    </button>
+
+                  <div className="flex items-center justify-between gap-3 sm:contents">
+                    <span className={`status-chip border border-line bg-surface-low ${count === 0 ? 'text-outline/70' : 'text-ink-soft'}`}>
+                      {count} {count === 1 ? 'item' : 'itens'}
+                    </span>
+                    <div className="flex justify-end gap-1 sm:w-40">
+                      <button
+                        type="button"
+                        onClick={() => move(index, -1)}
+                        disabled={index === 0 || savingOrder}
+                        aria-label={`Subir ${collection.name}`}
+                        title="Subir na ordem"
+                        className="icon-btn"
+                      >
+                        <ArrowUp className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => move(index, 1)}
+                        disabled={index === collections.length - 1 || savingOrder}
+                        aria-label={`Descer ${collection.name}`}
+                        title="Descer na ordem"
+                        className="icon-btn"
+                      >
+                        <ArrowDown className="h-4 w-4" />
+                      </button>
+                      <Link to={`/admin/colecoes/${collection.id}`} aria-label={`Editar ${collection.name}`} title="Editar" className="icon-btn">
+                        <Pencil className="h-4 w-4" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(collection)}
+                        disabled={principalOf > 0}
+                        aria-label={`Excluir ${collection.name}`}
+                        title={
+                          principalOf > 0
+                            ? 'É a categoria principal de algum produto: troque a principal desses produtos antes'
+                            : 'Excluir categoria'
+                        }
+                        className="icon-btn hover:bg-[#ffdad6] hover:text-[#ba1a1a]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 </li>
               );

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { isAxiosError } from 'axios';
-import { ChevronDown, ExternalLink, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ChevronDown, ExternalLink, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { api } from '../../services/api';
 import { categoryLabel, formatNewsDate, newsCategories } from '../../config/news';
 import { useToast } from '../../contexts/ToastContext';
@@ -16,13 +16,9 @@ function initials(name: string | null) {
 
 function StatusChip({ status }: { status?: string }) {
   return status === 'published' ? (
-    <span className="inline-flex rounded-full bg-secondary-soft px-3 py-1 text-xs font-semibold text-secondary-dark">
-      Publicado
-    </span>
+    <span className="status-chip bg-secondary-soft text-secondary-dark">Publicado</span>
   ) : (
-    <span className="inline-flex rounded-full border border-line bg-line-soft px-3 py-1 text-xs font-semibold text-ink-soft">
-      Rascunho
-    </span>
+    <span className="status-chip border border-line bg-surface-low text-outline">Rascunho</span>
   );
 }
 
@@ -71,93 +67,106 @@ export function NewsList() {
   };
 
   return (
-    <div className="text-ink">
-      <div className="mb-8 flex flex-col items-start justify-between gap-5 md:mb-12 md:flex-row md:items-center">
+    <div className="flex flex-col gap-6 md:gap-8">
+      <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="heading-1">Gerenciamento de notícias</h1>
-          <p className="mt-2 text-ink-soft">Gerencie publicações e rascunhos da página de notícias do site.</p>
+          <p className="eyebrow">Conteúdo</p>
+          <h1 className="heading-2 mt-1.5">Gerenciamento de notícias</h1>
+          <p className="mt-2 text-sm leading-[1.7] text-ink-soft sm:text-base">
+            Gerencie publicações e rascunhos da página de notícias do site.
+          </p>
         </div>
-        <Link to="/admin/noticias/nova" className="btn btn-primary w-full normal-case tracking-[0.03em] md:w-auto">
-          <Plus className="h-5 w-5" />
-          Adicionar nova
+        <Link to="/admin/noticias/nova" className="btn btn-primary btn-plain w-full md:w-auto">
+          <Plus className="h-4 w-4" />
+          Nova notícia
         </Link>
-      </div>
+      </header>
 
-      <div className="mb-6 flex flex-col gap-4 md:mb-8 md:flex-row">
-        <div className="relative max-w-md flex-grow">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-3.5 sm:flex-row sm:items-center sm:p-4">
+        <div className="relative w-full sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por título ou autor..."
+            placeholder="Buscar por título ou autor"
             aria-label="Buscar por título ou autor"
-            className="field bg-white pl-12"
+            className="input h-11 py-2 pl-10 pr-9 text-base sm:text-sm"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Limpar busca"
+              className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-outline hover:bg-surface-low hover:text-ink"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
-        <div className="relative w-full md:w-64">
+        <div className="relative w-full sm:ml-auto sm:w-56">
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Filtrar por categoria"
-            className="field appearance-none bg-white pr-10"
+            className="input h-11 appearance-none bg-white py-2 pr-10 text-sm"
           >
             <option value="">Todas as categorias</option>
             {newsCategories.map((item) => (
               <option key={item.value} value={item.value}>{item.label}</option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
+          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl bg-white shadow-soft">
-        <div className="hidden items-center bg-surface-mid px-6 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft md:flex">
+      <div className="overflow-hidden rounded-xl border border-line bg-white">
+        <div className="hidden items-center border-b border-line bg-surface-low px-6 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-outline md:flex">
           <div className="min-w-0 flex-grow">Título</div>
-          <div className="hidden w-48 lg:block">Autor</div>
-          <div className="w-36">Publicação</div>
+          <div className="hidden w-44 lg:block">Autor</div>
+          <div className="w-32">Publicação</div>
           <div className="w-28">Status</div>
           <div className="w-32 text-right">Ações</div>
         </div>
 
         {loading ? (
-          <p className="px-6 py-10 text-center text-ink-soft">Carregando notícias...</p>
+          <p className="px-6 py-12 text-center text-sm text-ink-soft">Carregando notícias...</p>
         ) : filtered.length === 0 ? (
-          <div className="px-6 py-12 text-center">
+          <div className="px-6 py-14 text-center">
             <p className="font-serif text-lg font-semibold">
               {posts.length === 0 ? 'Nenhuma notícia cadastrada ainda' : 'Nenhuma notícia encontrada'}
             </p>
-            <p className="mt-2 text-sm text-ink-soft">
-              {posts.length === 0 ? 'Crie a primeira em "Adicionar nova".' : 'Tente outra busca ou categoria.'}
+            <p className="mt-2.5 text-sm leading-[1.7] text-ink-soft">
+              {posts.length === 0 ? 'Crie a primeira em "Nova notícia".' : 'Tente outra busca ou categoria.'}
             </p>
           </div>
         ) : (
-          <ul>
-            {filtered.map((post, index) => (
+          <ul className="divide-y divide-line-soft">
+            {filtered.map((post) => (
               <li
                 key={post.id}
-                className={`group flex flex-col gap-3 px-5 py-5 transition-colors hover:bg-line-soft md:flex-row md:items-center md:gap-0 md:px-6 ${
-                  index % 2 === 1 ? 'bg-surface-low' : 'bg-white'
-                }`}
+                className="group flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-surface-low/75 md:flex-row md:items-center md:gap-0 md:px-6"
               >
                 <div className="min-w-0 flex-grow md:pr-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-outline">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-outline">
                     {categoryLabel(post.category)}
                   </p>
-                  <h2 className="mt-1 font-serif text-lg font-semibold leading-snug transition-colors group-hover:text-primary">
+                  <h2 className="mt-1 font-serif text-base font-semibold leading-[1.35] transition-colors group-hover:text-primary sm:text-lg">
                     <Link to={`/admin/noticias/${post.id}`}>{post.title}</Link>
                   </h2>
-                  {post.excerpt && <p className="mt-1 line-clamp-1 text-sm text-ink-soft">{post.excerpt}</p>}
+                  {post.excerpt && <p className="mt-1 line-clamp-1 text-xs leading-relaxed text-ink-soft sm:text-sm">{post.excerpt}</p>}
                 </div>
-                <div className="hidden w-48 shrink-0 items-center gap-3 text-ink-soft lg:flex">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-xs font-semibold text-secondary-dark">
+
+                <div className="hidden w-44 shrink-0 items-center gap-2.5 text-sm text-ink-soft lg:flex">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-cocoa font-mono text-[10px] font-semibold text-primary-soft">
                     {initials(post.author_name)}
                   </span>
                   <span className="truncate">{post.author_name ?? 'Sem autor'}</span>
                 </div>
+
                 <div className="flex items-center gap-3 md:contents">
-                  <div className="shrink-0 text-sm text-ink-soft md:w-36 md:text-base">
-                    {post.status === 'published' ? formatNewsDate(post.published_at, 'short') : '--'}
+                  <div className="shrink-0 font-mono text-xs text-ink-soft md:w-32">
+                    {post.status === 'published' ? formatNewsDate(post.published_at, 'short') : '—'}
                   </div>
                   <div className="shrink-0 md:w-28">
                     <StatusChip status={post.status} />
@@ -170,27 +179,27 @@ export function NewsList() {
                         rel="noopener noreferrer"
                         aria-label={`Ver "${post.title}" no site`}
                         title="Ver no site"
-                        className="flex h-10 w-10 items-center justify-center rounded-full text-outline transition-colors hover:bg-surface-mid hover:text-secondary"
+                        className="icon-btn hover:text-secondary"
                       >
-                        <ExternalLink className="h-5 w-5" />
+                        <ExternalLink className="h-4 w-4" />
                       </a>
                     )}
                     <Link
                       to={`/admin/noticias/${post.id}`}
                       aria-label={`Editar "${post.title}"`}
                       title="Editar"
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-outline transition-colors hover:bg-surface-mid hover:text-primary"
+                      className="icon-btn"
                     >
-                      <Pencil className="h-5 w-5" />
+                      <Pencil className="h-4 w-4" />
                     </Link>
                     <button
                       type="button"
                       onClick={() => handleDelete(post)}
                       aria-label={`Excluir "${post.title}"`}
                       title="Excluir"
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-outline transition-colors hover:bg-[#ffdad6] hover:text-[#ba1a1a]"
+                      className="icon-btn hover:bg-[#ffdad6] hover:text-[#ba1a1a]"
                     >
-                      <Trash2 className="h-5 w-5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
@@ -200,7 +209,7 @@ export function NewsList() {
         )}
 
         {!loading && posts.length > 0 && (
-          <div className="border-t border-line/30 bg-surface-mid px-6 py-4 text-sm text-ink-soft">
+          <div className="border-t border-line bg-surface-low px-4 py-3.5 font-mono text-xs text-ink-soft sm:px-6">
             Mostrando {filtered.length} de {posts.length} {posts.length === 1 ? 'notícia' : 'notícias'}
           </div>
         )}

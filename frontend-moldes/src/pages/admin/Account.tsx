@@ -9,7 +9,7 @@ import { permissionOptions } from '../../config/permissions';
 import { TwoFactorSection } from '../../components/admin/TwoFactorSection';
 import { AiAccessSection } from '../../components/admin/AiAccessSection';
 
-const labelClass = 'mb-2 ml-1 block text-[13px] font-semibold tracking-[0.05em] text-ink-soft';
+const labelClass = 'label-caps';
 const MIN_PASSWORD = 8;
 const emptyForm = { current: '', next: '', confirm: '' };
 
@@ -48,8 +48,9 @@ export function Account() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <header>
-        <h1 className="heading-2">Minha conta</h1>
-        <p className="mt-2 text-ink-soft">Seus dados de acesso ao painel.</p>
+        <p className="eyebrow">Perfil</p>
+        <h1 className="heading-2 mt-1.5">Minha conta</h1>
+        <p className="mt-2 text-sm leading-[1.7] text-ink-soft sm:text-base">Seus dados de acesso ao painel.</p>
       </header>
 
       <section className="panel">

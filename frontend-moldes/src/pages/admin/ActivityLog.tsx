@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { api } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { useToast } from '../../contexts/ToastContext';
@@ -16,7 +17,6 @@ const areas: Record<string, string> = {
   auth: 'Acesso',
 };
 
-// Como cada item é chamado na frase, por área.
 const things: Record<string, string> = {
   products: 'o produto',
   collections: 'a categoria',
@@ -103,27 +103,31 @@ export function ActivityLog() {
   const visible = useMemo(() => (area ? logs.filter((log) => log.area === area) : logs), [logs, area]);
 
   return (
-    <div className="flex flex-col gap-6 md:gap-10">
+    <div className="flex flex-col gap-6 md:gap-8">
       <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="heading-2">Registro de atividades</h1>
-          <p className="mt-2 text-ink-soft">
+          <p className="eyebrow">Sistema</p>
+          <h1 className="heading-2 mt-1.5">Registro de atividades</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-[1.7] text-ink-soft sm:text-base">
             Quem entrou no painel e o que foi criado, alterado ou excluído. Mostra as 300 ações mais recentes.
           </p>
         </div>
         <div className="w-full md:w-56">
           <label htmlFor="activity-area" className="label-caps">Área</label>
-          <select id="activity-area" value={area} onChange={(e) => setArea(e.target.value)} className="input bg-white">
-            <option value="">Todas</option>
-            {Object.entries(areas).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
+          <div className="relative">
+            <select id="activity-area" value={area} onChange={(e) => setArea(e.target.value)} className="input h-11 appearance-none bg-white py-2 pr-10 text-sm">
+              <option value="">Todas</option>
+              {Object.entries(areas).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
+          </div>
         </div>
       </header>
 
-      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-soft">
-        <div className="hidden grid-cols-[170px_1fr_2fr_130px] items-center gap-4 border-b border-line bg-surface-low px-6 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft md:grid">
+      <div className="overflow-hidden rounded-xl border border-line bg-white">
+        <div className="hidden grid-cols-[175px_1fr_2fr_130px] items-center gap-4 border-b border-line bg-surface-low px-6 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-outline md:grid">
           <div>Quando</div>
           <div>Quem</div>
           <div>O que fez</div>
@@ -131,35 +135,35 @@ export function ActivityLog() {
         </div>
 
         {loading ? (
-          <p className="px-6 py-10 text-center text-ink-soft">Carregando atividades...</p>
+          <p className="px-6 py-12 text-center text-sm text-ink-soft">Carregando atividades...</p>
         ) : visible.length === 0 ? (
-          <p className="px-6 py-10 text-center text-ink-soft">Nenhuma atividade registrada.</p>
+          <p className="px-6 py-12 text-center text-sm text-ink-soft">Nenhuma atividade registrada.</p>
         ) : (
-          <ul>
+          <ul className="divide-y divide-line-soft">
             {visible.map((log) => {
               const failed = log.action === 'login_failed';
               return (
                 <li
                   key={log.id}
-                  className="grid gap-x-4 gap-y-1 border-b border-line px-4 py-3.5 last:border-b-0 sm:px-6 md:grid-cols-[170px_1fr_2fr_130px] md:items-center"
+                  className="grid gap-x-4 gap-y-1.5 px-4 py-4 transition-colors hover:bg-surface-low/60 sm:px-6 md:grid-cols-[175px_1fr_2fr_130px] md:items-center"
                 >
-                  <time dateTime={log.created_at} className="text-sm tabular-nums text-ink-soft">
+                  <time dateTime={log.created_at} className="font-mono text-xs tabular-nums text-outline">
                     {dateFormat.format(new Date(log.created_at))}
                   </time>
                   <div className="min-w-0">
-                    <p className="truncate font-medium">{log.user_name ?? 'Não identificado'}</p>
-                    {log.user_email && <p className="truncate text-sm text-ink-soft">{log.user_email}</p>}
+                    <p className="truncate text-sm font-semibold text-ink">{log.user_name ?? 'Não identificado'}</p>
+                    {log.user_email && <p className="truncate font-mono text-[11px] text-ink-soft">{log.user_email}</p>}
                   </div>
-                  <p className={failed ? 'font-medium text-[#93000a]' : undefined}>
+                  <p className={`text-sm leading-relaxed ${failed ? 'font-semibold text-[#93000a]' : 'text-ink'}`}>
                     {describe(log)}
-                    <span className="ml-2 text-sm text-outline">· {areas[log.area] ?? log.area}</span>
+                    <span className="ml-2 font-mono text-[11px] text-outline">· {areas[log.area] ?? log.area}</span>
                     {log.via && (
-                      <span className="ml-2 inline-flex items-center rounded-full bg-secondary-soft/60 px-2 py-0.5 text-xs font-semibold text-secondary-dark">
+                      <span className="ml-2 status-chip bg-secondary-soft text-secondary-dark">
                         {log.via}
                       </span>
                     )}
                   </p>
-                  <p className="text-sm tabular-nums text-outline">{log.ip ?? ''}</p>
+                  <p className="font-mono text-xs tabular-nums text-outline">{log.ip ?? ''}</p>
                 </li>
               );
             })}
