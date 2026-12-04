@@ -7,6 +7,8 @@ import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import { Markdown } from '../../components/public/Markdown';
 import { QuoteBand } from '../../components/public/QuoteBand';
 import { useI18n } from '../../i18n/I18nContext';
+import { JsonLd } from '../../components/public/JsonLd';
+import { articleLd } from '../../utils/structuredData';
 import type { NewsPost } from '../../types';
 
 export function NewsArticle() {
@@ -66,8 +68,17 @@ export function NewsArticle() {
   // Sem número: o WhatsApp abre a lista de contatos para o visitante escolher.
   const shareUrl = `https://wa.me/?text=${encodeURIComponent(`${post.title}\n${window.location.href}`)}`;
 
+  const origin = window.location.origin;
   return (
     <div className="flex-1">
+      <JsonLd
+        data={articleLd(
+          origin,
+          origin + lp(`/noticias/${post.slug}`),
+          post,
+          post.cover_image_url ? `${API_URL}${post.cover_image_url}` : null,
+        )}
+      />
       <article className="container-page pb-14 pt-6 sm:pb-20 sm:pt-12">
         <div className="mx-auto max-w-3xl">
           <Link

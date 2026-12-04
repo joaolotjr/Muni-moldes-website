@@ -10,6 +10,8 @@ import { collectionsOf, secondaryCollectionsOf } from '../../utils/products';
 import { useQuote } from '../../contexts/QuoteContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useI18n } from '../../i18n/I18nContext';
+import { JsonLd } from '../../components/public/JsonLd';
+import { productLd } from '../../utils/structuredData';
 import { clampQuantity, MAX_QUANTITY } from '../../utils/quote';
 
 export function ProductDetails() {
@@ -106,8 +108,25 @@ export function ProductDetails() {
     quantityInput ??
     String(items.find((item) => item.productId === product.id)?.quantity ?? product.min_order ?? 1);
 
+  const origin = window.location.origin;
   return (
     <div className="container-page flex-1 pb-14 pt-6 sm:pb-24 sm:pt-10 lg:pt-16">
+      <JsonLd
+        data={productLd({
+          origin,
+          url: origin + lp(`/molde/${product.slug}`),
+          product,
+          images: product.images.map((image) => `${API_URL}${image.image_url}`),
+          description: product.description || product.name,
+          breadcrumb: [
+            { name: m.nav.catalog, url: lp('/catalogo') },
+            ...(product.collection
+              ? [{ name: product.collection.name, url: lp(`/catalogo?colecao=${product.collection.slug}`) }]
+              : []),
+            { name: product.name, url: lp(`/molde/${product.slug}`) },
+          ],
+        })}
+      />
       <nav
         className="mb-6 flex flex-wrap gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-[0.12em] text-outline lg:mb-12"
         aria-label={m.product.breadcrumb}
