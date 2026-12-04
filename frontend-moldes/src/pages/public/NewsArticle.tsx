@@ -55,7 +55,7 @@ export function NewsArticle() {
         <div className="mx-auto max-w-3xl space-y-5">
           <div className="h-4 w-40 animate-pulse rounded bg-surface-high" />
           <div className="h-12 w-4/5 animate-pulse rounded bg-surface-high" />
-          <div className="aspect-[16/9] animate-pulse rounded-2xl bg-white shadow-soft" />
+          <div className="aspect-[16/9] animate-pulse rounded-xl border border-line bg-white" />
           <div className="h-40 animate-pulse rounded bg-surface-mid" />
         </div>
       </div>
@@ -76,10 +76,9 @@ export function NewsArticle() {
     );
   }
 
-  // Sem número: o WhatsApp abre a lista de contatos para o visitante escolher.
   const shareUrl = `https://wa.me/?text=${encodeURIComponent(`${post.title}\n${window.location.href}`)}`;
-
   const origin = window.location.origin;
+
   return (
     <div className="flex-1">
       <JsonLd
@@ -90,42 +89,42 @@ export function NewsArticle() {
           post.cover_image_url ? `${API_URL}${post.cover_image_url}` : null,
         )}
       />
-      <article className="container-page pb-14 pt-6 sm:pb-20 sm:pt-12">
+      <article className="container-page pb-14 pt-6 sm:pb-20 sm:pt-10">
         <div className="mx-auto max-w-3xl">
           <Link
             to={lp('/noticias')}
-            className="inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-soft hover:text-primary"
+            className="inline-flex min-h-10 items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-soft hover:text-primary"
           >
             <ArrowLeft className="h-4 w-4" />
             {t.allNews}
           </Link>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Link to={lp(`/noticias?categoria=${post.category}`)} className="chip bg-secondary-soft tracking-[0.05em] text-secondary-dark">
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <Link to={lp(`/noticias?categoria=${post.category}`)} className="chip bg-secondary-soft text-secondary-dark">
               {t.categoryLabels[post.category] ?? post.category}
             </Link>
-            <time dateTime={post.published_at ?? undefined} className="text-sm text-outline">
+            <time dateTime={post.published_at ?? undefined} className="font-mono text-xs text-outline">
               {formatNewsDate(post.published_at, 'long', m.locale)}
             </time>
           </div>
 
-          <h1 className="heading-1 mt-4">{post.title}</h1>
-          {post.excerpt && <p className="mt-5 text-lg leading-relaxed text-ink-soft sm:text-xl">{post.excerpt}</p>}
+          <h1 className="heading-1 mt-5">{post.title}</h1>
+          {post.excerpt && <p className="mt-5 text-base leading-[1.75] text-ink-soft sm:text-lg sm:leading-[1.8]">{post.excerpt}</p>}
         </div>
 
         {post.cover_image_url && (
-          <div className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl bg-white shadow-soft sm:mt-12">
-            <img src={`${API_URL}${post.cover_image_url}`} alt="" className="max-h-[32rem] w-full object-cover" />
+          <div className="mx-auto mt-7 max-w-4xl overflow-hidden rounded-xl border border-line bg-white p-2 sm:mt-10">
+            <img src={`${API_URL}${post.cover_image_url}`} alt="" className="max-h-[30rem] w-full rounded-lg object-cover" />
           </div>
         )}
 
-        <div className="mx-auto mt-8 max-w-3xl sm:mt-12">
+        <div className="mx-auto mt-8 max-w-3xl sm:mt-10">
           <Markdown text={post.content ?? ''} />
 
           {post.tags.length > 0 && (
             <ul className="mt-10 flex flex-wrap gap-2" aria-label={t.tags}>
               {post.tags.map((tag) => (
-                <li key={tag} className="chip bg-secondary-soft px-3 py-1.5 text-[11px] tracking-[0.05em] text-secondary-dark">
+                <li key={tag} className="chip bg-surface-low text-ink-soft">
                   {tag}
                 </li>
               ))}
@@ -133,7 +132,7 @@ export function NewsArticle() {
           )}
 
           <div className="mt-10 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-ink-soft">
+            <p className="font-mono text-xs text-ink-soft">
               {post.author_name ? t.publishedBy(post.author_name) : t.publishedBySite}
             </p>
             <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">

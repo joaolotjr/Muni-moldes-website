@@ -39,6 +39,8 @@ export const en: Messages = {
     about: 'About us',
     news: 'News',
     contact: 'Contact',
+    quote: 'Quote',
+    menu: 'Menu',
     main: 'Main',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
@@ -64,6 +66,7 @@ export const en: Messages = {
   quoteList: {
     label: 'Quote list',
     labelWithCount: (n: number) => `Quote list: ${plural(n, 'model', 'models')}`,
+    viewBar: 'View quote',
   },
   footer: {
     navigation: 'Navigation',
@@ -78,6 +81,11 @@ export const en: Messages = {
   intro: { tagline: 'Mold factory' },
   home: {
     exploreCatalog: 'Explore the catalog',
+    searchPlaceholder: 'Search by mold or code',
+    searchAction: 'Search',
+    linesShortcut: 'View all lines',
+    catalogStats: (molds: number, lines: number) =>
+      `${plural(molds, 'mold', 'molds')} across ${plural(lines, 'line', 'lines')}`,
     whyTitle: 'Why buy from the factory',
     differentials: [
       { title: 'Made in our factory', text: 'Our molds are produced in-house, with every piece checked for finish.' },
@@ -115,7 +123,7 @@ export const en: Messages = {
     eyebrow: 'Catalog',
     title: 'Mold catalog',
     text: 'Pick the models and request a quote for the quantity you need.',
-    searchPlaceholder: 'Search by name or code...',
+    searchPlaceholder: 'Search by mold or code',
     searchLabel: 'Search molds by name',
     filterLabel: 'Filter by line',
     all: 'All molds',
@@ -126,6 +134,10 @@ export const en: Messages = {
     sortFeatured: 'Featured',
     sortNewest: 'Newest',
     sortName: 'Name (A to Z)',
+    viewGrid: 'Grid view',
+    viewList: 'Technical list view',
+    minShort: (n: number) => `Min. ${n} pcs`,
+    clearSearch: 'Clear search',
     emptyTitle: 'No molds found',
     emptyText:
       "There are no molds for this search or line. If you're looking for a specific model, get in touch.",
@@ -143,6 +155,8 @@ export const en: Messages = {
     notFoundText: 'This mold does not exist or is no longer in the catalog. See the available models.',
     breadcrumb: 'You are here',
     viewPhoto: (n: number) => `View photo ${n}`,
+    zoomOpen: 'Zoom photo',
+    zoomClose: 'Close zoom',
     specsTitle: 'Technical specifications',
     specs: {
       code: 'Code',

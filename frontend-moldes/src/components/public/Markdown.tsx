@@ -46,27 +46,27 @@ export function Markdown({ text, className = '' }: { text: string; className?: s
   const blocks = text.replace(/\r\n/g, '\n').split(/\n{2,}/).map((block) => block.trim()).filter(Boolean);
 
   return (
-    <div className={`space-y-5 text-base leading-relaxed text-ink-soft sm:text-lg ${className}`}>
+    <div className={`space-y-6 text-[15px] leading-[1.8] text-ink-soft sm:text-base sm:leading-[1.85] ${className}`}>
       {blocks.map((block, index) => {
         const key = `b-${index}`;
         const lines = block.split('\n');
 
         if (lines.length === 1 && block.startsWith('### ')) {
-          return <h3 key={key} className="heading-3 pt-2 text-ink">{renderInline(block.slice(4), key)}</h3>;
+          return <h3 key={key} className="heading-3 pt-3 text-ink">{renderInline(block.slice(4), key)}</h3>;
         }
         if (lines.length === 1 && block.startsWith('## ')) {
-          return <h2 key={key} className="font-serif text-2xl font-semibold leading-snug text-ink sm:text-3xl">{renderInline(block.slice(3), key)}</h2>;
+          return <h2 key={key} className="pt-4 font-serif text-2xl font-semibold leading-[1.3] text-ink sm:text-3xl">{renderInline(block.slice(3), key)}</h2>;
         }
         if (lines.every((line) => /^[-*] /.test(line))) {
           return (
-            <ul key={key} className="list-disc space-y-2 pl-6 marker:text-primary-soft">
+            <ul key={key} className="list-disc space-y-2.5 pl-6 marker:text-primary-soft">
               {lines.map((line, i) => <li key={i}>{renderInline(line.slice(2), `${key}-${i}`)}</li>)}
             </ul>
           );
         }
         if (lines.every((line) => /^\d+\. /.test(line))) {
           return (
-            <ol key={key} className="list-decimal space-y-2 pl-6 marker:font-semibold marker:text-primary">
+            <ol key={key} className="list-decimal space-y-2.5 pl-6 marker:font-semibold marker:text-primary">
               {lines.map((line, i) => <li key={i}>{renderInline(line.replace(/^\d+\. /, ''), `${key}-${i}`)}</li>)}
             </ol>
           );

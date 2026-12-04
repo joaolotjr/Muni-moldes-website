@@ -18,45 +18,53 @@ export function About() {
 
   return (
     <div className="flex-1">
-      <div className="container-page py-10 sm:py-16">
-        {/* Abertura */}
-        <section className="grid items-center gap-8 md:grid-cols-12 md:gap-16">
+      {/* Abertura editorial */}
+      <section className="border-b border-line bg-surface-low">
+        <div className="container-page grid items-center gap-8 py-10 sm:py-14 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-6 lg:col-span-5">
             <p className="eyebrow">{m.about.eyebrow}</p>
-            <h1 className="heading-1 mt-4">{site.aboutTitle}</h1>
-            <p className="mt-5 text-base leading-relaxed text-ink-soft sm:text-lg">
+            <h1 className="heading-1 mt-3.5">{site.aboutTitle}</h1>
+            <p className="mt-5 text-[15px] leading-[1.75] text-ink-soft sm:text-base sm:leading-[1.8]">
               {site.aboutIntro}
             </p>
           </div>
-          {/* Foto enviada em Painel > Configurações > Quem somos; sem foto, a logo. */}
-          {site.aboutImageUrl ? (
-            <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-surface-high shadow-soft md:col-span-6 md:aspect-auto md:h-[26rem] lg:col-span-7">
-              <img src={`${API_URL}${site.aboutImageUrl}`} alt={m.about.photoAlt} className="h-full w-full object-cover" />
-            </div>
-          ) : (
-            <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-white shadow-soft md:col-span-6 md:aspect-auto md:h-[26rem] lg:col-span-7">
-              <img src="/logo.png" alt={m.common.logoAlt} className="h-3/5 object-contain" />
-            </div>
-          )}
-        </section>
+          <div className="md:col-span-6 lg:col-span-7">
+            {site.aboutImageUrl ? (
+              <div className="overflow-hidden rounded-xl border border-line bg-white p-2">
+                <img
+                  src={`${API_URL}${site.aboutImageUrl}`}
+                  alt={m.about.photoAlt}
+                  className="aspect-[4/3] w-full rounded-lg object-cover md:h-[24rem]"
+                />
+              </div>
+            ) : (
+              <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-line bg-white p-8 md:h-[24rem]">
+                <img src="/logo.png" alt={m.common.logoAlt} className="h-3/4 object-contain" />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
 
+      <div className="container-page py-10 sm:py-16">
         {/* A fundadora */}
-        <section className="mt-12 rounded-2xl border border-line/40 bg-surface-low p-6 sm:mt-16 sm:p-10 lg:p-16">
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+        <section className="card p-6 sm:p-10 lg:p-14">
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
             <div>
-              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-secondary">
-                <span className="h-px w-8 bg-secondary" />
+              <p className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-secondary">
+                <span className="h-px w-6 bg-secondary" />
                 {m.about.founder}
               </p>
-              <h2 className="heading-2 mt-4">{site.aboutStoryTitle}</h2>
+              <h2 className="heading-2 mt-3">{site.aboutStoryTitle}</h2>
             </div>
-            <div className="space-y-5 leading-relaxed text-ink-soft sm:text-lg">
-              {/* Com mais de um parágrafo, o último ganha destaque. */}
+            <div className="space-y-5 text-[15px] leading-[1.75] text-ink-soft sm:text-base sm:leading-[1.8]">
               {story.map((paragraph, index) => (
                 <p
                   key={index}
                   className={`whitespace-pre-line ${
-                    story.length > 1 && index === story.length - 1 ? 'border-l-2 border-primary-soft pl-4 text-ink' : ''
+                    story.length > 1 && index === story.length - 1
+                      ? 'border-l-2 border-primary pl-4 font-serif text-base text-ink sm:text-lg'
+                      : ''
                   }`}
                 >
                   {paragraph}
@@ -67,24 +75,23 @@ export function About() {
         </section>
 
         {/* Como trabalhamos */}
-        <section className="mt-14 sm:mt-24">
-          <div className="text-center">
-            <h2 className="heading-2">{m.about.howTitle}</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-ink-soft">{m.about.howText}</p>
+        <section className="mt-12 sm:mt-16">
+          <div className="max-w-2xl">
+            <p className="eyebrow">{m.intro.tagline}</p>
+            <h2 className="heading-2 mt-1.5">{m.about.howTitle}</h2>
+            <p className="mt-2 text-sm text-ink-soft sm:text-base">{m.about.howText}</p>
           </div>
-          <div className="mt-8 grid gap-4 sm:mt-12 md:grid-cols-3 md:gap-6">
+          <div className="mt-6 grid divide-y divide-line overflow-hidden rounded-xl border border-line bg-white sm:mt-8 md:grid-cols-3 md:divide-x md:divide-y-0">
             {principles.map((item, index) => (
               <div
                 key={item.title}
-                className={`rounded-2xl p-6 sm:p-10 ${
-                  index === 1 ? 'border border-primary-soft/40 bg-primary-soft/10' : 'card'
-                }`}
+                className={`p-6 sm:p-8 ${index === 1 ? 'bg-surface-low/80' : 'bg-white'}`}
               >
-                <span className={`font-serif text-2xl font-semibold ${index === 1 ? 'text-primary' : 'text-secondary'}`}>
+                <span className="font-mono text-xs font-semibold text-primary">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <h3 className="heading-3 mt-2">{item.title}</h3>
-                <p className="mt-2 leading-relaxed text-ink-soft">{item.text}</p>
+                <h3 className="heading-3 mt-3">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{item.text}</p>
               </div>
             ))}
           </div>
