@@ -44,6 +44,37 @@ describe('UploadsController', () => {
     );
   });
 
+  it('versão menor que não existe: entrega a principal, com cache curto', async () => {
+    storage.get.mockImplementation((key: string) => {
+      if (key === 'abc-123-sm.webp') throw new NotFoundException();
+      return Promise.resolve({
+        stream: Readable.from(['x']),
+        contentType: 'image/webp',
+        contentLength: 1,
+      });
+    });
+
+    const result = await controller.serve(
+      'abc-123-sm.webp',
+      res as unknown as Response,
+    );
+
+    expect(result).toBeInstanceOf(StreamableFile);
+    expect(storage.get).toHaveBeenLastCalledWith('abc-123.webp');
+    expect(res.set).toHaveBeenCalledWith(
+      expect.objectContaining({ 'Cache-Control': 'public, max-age=86400' }),
+    );
+  });
+
+  it('foto principal que não existe continua 404', async () => {
+    storage.get.mockRejectedValue(new NotFoundException());
+
+    await expect(
+      controller.serve('abc-123.webp', res as unknown as Response),
+    ).rejects.toThrow(NotFoundException);
+    expect(storage.get).toHaveBeenCalledTimes(1);
+  });
+
   it.each(['../.env', '..', '.env', 'pasta/foto.png', 'foto', 'foto.png.'])(
     'responde 404 para o nome inválido "%s" sem consultar o armazenamento',
     async (key) => {

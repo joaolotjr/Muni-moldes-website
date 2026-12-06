@@ -68,7 +68,8 @@ describe('StorageService', () => {
 
       // O nome vem de um UUID, nunca do nome enviado; a extensão é sempre .webp.
       expect(url).toMatch(/^\/uploads\/[0-9a-f-]{36}\.webp$/);
-      const [key, body, contentType] = save.mock.calls[0];
+      // A principal é a última a ser gravada (as versões menores vão antes).
+      const [key, body, contentType] = save.mock.calls.at(-1);
       expect(key).toBe(url.replace('/uploads/', ''));
       expect(contentType).toBe('image/webp');
       const meta = await sharp(body as Buffer).metadata();
@@ -77,6 +78,41 @@ describe('StorageService', () => {
         2000,
         1333,
       ]);
+    });
+
+    it('guarda também as versões de 1000 px e 400 px', async () => {
+      const url = await service.saveImage(upload(await jpeg()));
+      const key = url.replace('/uploads/', '');
+      const sizes = await Promise.all(
+        save.mock.calls.map(async ([k, body]) => {
+          const meta = await sharp(body as Buffer).metadata();
+          return [k, meta.width];
+        }),
+      );
+
+      expect(sizes).toEqual(
+        expect.arrayContaining([
+          [key.replace('.webp', '-md.webp'), 1000],
+          [key.replace('.webp', '-sm.webp'), 400],
+          [key, 2000],
+        ]),
+      );
+      expect(save).toHaveBeenCalledTimes(3);
+    });
+
+    it('logo pequeno não ganha versão maior que ele', async () => {
+      const logo = await sharp({
+        create: { width: 1200, height: 400, channels: 3, background: '#fff' },
+      })
+        .png()
+        .toBuffer();
+
+      await service.saveImage(upload(logo, 'image/png'), 600);
+
+      const keys = save.mock.calls.map(([k]) => k as string);
+      expect(keys).toHaveLength(2);
+      expect(keys.some((k) => k.endsWith('-sm.webp'))).toBe(true);
+      expect(keys.some((k) => k.endsWith('-md.webp'))).toBe(false);
     });
 
     it('confere o conteúdo, não o tipo declarado pelo navegador', async () => {
@@ -113,10 +149,14 @@ describe('StorageService', () => {
       remove = jest.spyOn(service, 'remove').mockResolvedValue(undefined);
     });
 
-    it('apaga o arquivo do endereço /uploads/<arquivo>', async () => {
-      await service.removeByUrl('/uploads/foto.png');
+    it('apaga o arquivo do endereço /uploads/<arquivo> e as versões menores', async () => {
+      await service.removeByUrl('/uploads/foto.webp');
 
-      expect(remove).toHaveBeenCalledWith('foto.png');
+      expect(remove.mock.calls.map(([k]) => k as string).sort()).toEqual([
+        'foto-md.webp',
+        'foto-sm.webp',
+        'foto.webp',
+      ]);
     });
 
     it('ignora endereço vazio', async () => {
@@ -160,6 +200,16 @@ describe('StorageService', () => {
 
       await service.remove('foto.png');
       expect(existsSync(join(dir, 'uploads', 'foto.png'))).toBe(false);
+    });
+
+    it('lista os arquivos guardados', async () => {
+      await expect(service.listKeys()).resolves.toEqual([]);
+      await service.save('a.webp', Buffer.from('1'), 'image/webp');
+      await service.save('a-sm.webp', Buffer.from('2'), 'image/webp');
+
+      await expect(service.listKeys()).resolves.toEqual(
+        expect.arrayContaining(['a.webp', 'a-sm.webp']),
+      );
     });
 
     it('responde 404 para arquivo que não existe', async () => {
