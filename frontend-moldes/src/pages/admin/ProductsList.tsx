@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, Image as ImageIcon, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ChevronDown, Image as ImageIcon, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { api, API_URL } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { useToast } from '../../contexts/ToastContext';
@@ -12,7 +12,7 @@ function StatusChip({ active }: { active: boolean }) {
   return active ? (
     <span className="status-chip bg-secondary-soft text-secondary-dark">Ativo</span>
   ) : (
-    <span className="status-chip border border-line/40 bg-line-soft text-ink-soft">Inativo</span>
+    <span className="status-chip border border-line bg-surface-low text-outline">Inativo</span>
   );
 }
 
@@ -67,34 +67,48 @@ export function ProductsList() {
     });
   };
 
-  const selectClass = 'input appearance-none bg-white py-2.5 pr-10';
+  const selectClass = 'input h-11 appearance-none bg-white py-2 pr-10 text-sm';
 
   return (
-    <div className="flex flex-col gap-6 md:gap-10">
+    <div className="flex flex-col gap-6 md:gap-8">
       <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="heading-2">Gerenciamento de produtos</h1>
-          <p className="mt-2 text-ink-soft">Gerencie os moldes que aparecem no catálogo do site.</p>
+          <p className="eyebrow">Catálogo</p>
+          <h1 className="heading-2 mt-1.5">Gerenciamento de produtos</h1>
+          <p className="mt-2 text-sm leading-[1.7] text-ink-soft sm:text-base">
+            Gerencie os moldes que aparecem no catálogo do site.
+          </p>
         </div>
         <Link to="/admin/produtos/novo" className="btn btn-primary btn-plain w-full md:w-auto">
-          <Plus className="h-5 w-5" />
+          <Plus className="h-4 w-4" />
           Novo produto
         </Link>
       </header>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-line/30 bg-white p-4 shadow-soft sm:flex-row sm:items-center">
+      {/* Barra de filtros */}
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-3.5 sm:flex-row sm:items-center sm:p-4">
         <div className="relative w-full sm:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-soft/70" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nome ou código"
+            placeholder="Buscar por molde ou código"
             aria-label="Buscar pelo nome do molde"
-            className="input py-2.5 pl-10"
+            className="input h-11 py-2 pl-10 pr-9 text-base sm:text-sm"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Limpar busca"
+              className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-outline hover:bg-surface-low hover:text-ink"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:ml-auto sm:flex">
+        <div className="grid grid-cols-2 gap-2.5 sm:ml-auto sm:flex">
           <div className="relative sm:w-48">
             <select value={collectionId} onChange={(e) => setCollectionId(e.target.value)} aria-label="Filtrar por categoria" className={selectClass}>
               <option value="">Todas as categorias</option>
@@ -103,7 +117,7 @@ export function ProductsList() {
               ))}
               <option value="none">Sem categoria</option>
             </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
           </div>
           <div className="relative sm:w-36">
             <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filtrar por status" className={selectClass}>
@@ -111,13 +125,14 @@ export function ProductsList() {
               <option value="active">Ativos</option>
               <option value="inactive">Inativos</option>
             </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
           </div>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-line/20 bg-white shadow-soft">
-        <div className="hidden items-center border-b border-line/50 bg-surface-low px-6 py-4 text-xs font-semibold uppercase tracking-[0.08em] text-ink-soft md:flex">
+      {/* Lista / Tabela */}
+      <div className="overflow-hidden rounded-xl border border-line bg-white">
+        <div className="hidden items-center border-b border-line bg-surface-low px-6 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-outline md:flex">
           <div className="min-w-0 flex-grow">Produto</div>
           <div className="w-44">Categoria</div>
           <div className="hidden w-44 lg:block">Medidas</div>
@@ -126,60 +141,78 @@ export function ProductsList() {
         </div>
 
         {loading ? (
-          <p className="px-6 py-10 text-center text-ink-soft">Carregando produtos...</p>
+          <p className="px-6 py-12 text-center text-sm text-ink-soft">Carregando produtos...</p>
         ) : filtered.length === 0 ? (
-          <div className="px-6 py-12 text-center">
+          <div className="px-6 py-14 text-center">
             <p className="font-serif text-lg font-semibold">
               {products.length === 0 ? 'Nenhum produto cadastrado ainda' : 'Nenhum produto encontrado'}
             </p>
-            <p className="mt-2 text-sm text-ink-soft">
+            <p className="mt-2.5 text-sm leading-[1.7] text-ink-soft">
               {products.length === 0 ? 'Cadastre o primeiro em "Novo produto".' : 'Tente outra busca ou outro filtro.'}
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-line-soft/70">
+          <ul className="divide-y divide-line-soft">
             {filtered.map((product) => {
               const active = product.is_active !== false;
               const cover = product.images?.[0]?.image_url;
-              const measures = [product.dimensions, product.final_weight].filter(Boolean).join(' • ');
+              const measures = [product.dimensions, product.final_weight].filter(Boolean).join(' · ');
               return (
-                <li key={product.id} className={`flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-surface-mid/40 md:flex-row md:items-center md:gap-0 md:px-6 ${active ? '' : 'bg-surface-low/40'}`}>
-                  <div className="flex min-w-0 flex-grow items-center gap-4 md:pr-4">
-                    <div className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded border border-line/20 bg-surface-mid shadow-sm ${active ? '' : 'opacity-70 grayscale'}`}>
+                <li
+                  key={product.id}
+                  className={`flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-surface-low/75 md:flex-row md:items-center md:gap-0 md:px-6 ${
+                    active ? '' : 'bg-surface-low/40'
+                  }`}
+                >
+                  <div className="flex min-w-0 flex-grow items-center gap-3.5 md:pr-4">
+                    <Link
+                      to={`/admin/produtos/${product.id}`}
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line-soft bg-white ${
+                        active ? '' : 'opacity-65 grayscale'
+                      }`}
+                    >
                       {cover ? (
                         <img src={`${API_URL}${cover}`} alt="" className="h-full w-full object-cover" />
                       ) : (
-                        <ImageIcon className="h-5 w-5 text-outline/60" />
+                        <ImageIcon className="h-5 w-5 text-outline/50" />
                       )}
-                    </div>
+                    </Link>
                     <div className="min-w-0">
-                      <Link to={`/admin/produtos/${product.id}`} className={`block truncate text-[15px] font-semibold hover:text-primary ${active ? '' : 'text-ink-soft'}`}>
+                      <Link
+                        to={`/admin/produtos/${product.id}`}
+                        className={`block truncate text-[15px] font-semibold leading-snug hover:text-primary ${
+                          active ? 'text-ink' : 'text-ink-soft'
+                        }`}
+                      >
                         {product.name}
                       </Link>
-                      <p className="truncate text-sm text-ink-soft">
+                      <p className="mt-0.5 truncate font-mono text-[11px] text-outline">
                         {product.code && <span className="mr-2 font-semibold text-ink">{product.code}</span>}/{product.slug}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 md:contents">
-                    <div className="min-w-0 truncate text-sm text-ink-soft md:w-44 md:shrink-0 md:pr-4 md:text-base md:text-ink">
+
+                  <div className="flex items-center gap-2.5 md:contents">
+                    <div className="min-w-0 truncate text-xs font-medium text-ink-soft md:w-44 md:shrink-0 md:pr-4 md:text-sm md:text-ink">
                       {product.collection?.name ?? 'Sem categoria'}
                       {secondaryCollectionsOf(product).length > 0 && (
                         <span
-                          className="ml-1.5 text-xs font-semibold text-outline"
+                          className="ml-1.5 rounded bg-surface-low px-1.5 py-0.5 font-mono text-[10px] font-semibold text-outline"
                           title={secondaryCollectionsOf(product).map((c) => c.name).join(', ')}
                         >
                           +{secondaryCollectionsOf(product).length}
                         </span>
                       )}
                     </div>
-                    <div className="hidden w-44 shrink-0 truncate pr-4 text-sm text-ink-soft lg:block">{measures || '–'}</div>
+                    <div className="hidden w-44 shrink-0 truncate pr-4 font-mono text-xs text-ink-soft lg:block">
+                      {measures || '–'}
+                    </div>
                     <div className="shrink-0 md:w-24">
                       <StatusChip active={active} />
                     </div>
                     <div className="ml-auto flex shrink-0 justify-end gap-1 md:ml-0 md:w-24">
                       <Link to={`/admin/produtos/${product.id}`} aria-label={`Editar ${product.name}`} title="Editar" className="icon-btn">
-                        <Pencil className="h-5 w-5" />
+                        <Pencil className="h-4 w-4" />
                       </Link>
                       <button
                         type="button"
@@ -188,7 +221,7 @@ export function ProductsList() {
                         title="Excluir"
                         className="icon-btn hover:bg-[#ffdad6] hover:text-[#ba1a1a]"
                       >
-                        <Trash2 className="h-5 w-5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -199,7 +232,7 @@ export function ProductsList() {
         )}
 
         {!loading && products.length > 0 && (
-          <div className="border-t border-line/50 px-6 py-4 text-sm text-ink-soft">
+          <div className="border-t border-line bg-surface-low px-4 py-3.5 font-mono text-xs text-ink-soft sm:px-6">
             Mostrando {filtered.length} de {products.length} {products.length === 1 ? 'produto' : 'produtos'}
           </div>
         )}

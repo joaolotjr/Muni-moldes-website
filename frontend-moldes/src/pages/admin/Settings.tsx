@@ -155,8 +155,9 @@ export function Settings() {
     <form onSubmit={handleSubmit} className="flex flex-col gap-6 md:gap-8">
       <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="heading-2">Configurações do site</h1>
-          <p className="mt-2 max-w-2xl text-ink-soft">
+          <p className="eyebrow">Sistema</p>
+          <h1 className="heading-2 mt-1.5">Configurações do site</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-[1.7] text-ink-soft sm:text-base">
             Contatos e textos que aparecem no site. As mudanças valem assim que você salva.
           </p>
         </div>
