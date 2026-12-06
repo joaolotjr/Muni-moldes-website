@@ -1,10 +1,11 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
-import { api, API_URL } from '../../services/api';
+import { api } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { ACCEPTED_IMAGES, imageFormData, imageRejection } from '../../utils/images';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
+import { Photo } from '../Photo';
 
 interface Props {
   /** Endereço atual (/uploads/...) ou vazio. */
@@ -70,7 +71,7 @@ export function AboutImageField({ url, onChange }: Props) {
       <input ref={input} type="file" accept={ACCEPTED_IMAGES.join(',')} onChange={upload} className="sr-only" tabIndex={-1} />
       <div className="relative aspect-[16/9] max-w-xl overflow-hidden rounded-xl border border-line bg-surface">
         {url ? (
-          <img src={`${API_URL}${url}`} alt="Foto atual da página Sobre nós" className="h-full w-full object-cover" />
+          <Photo url={url} sizes="320px" alt="Foto atual da página Sobre nós" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-outline">
             <img src="/logo.png" alt="" className="h-16 w-16 opacity-60" />

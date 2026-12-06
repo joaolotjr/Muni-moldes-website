@@ -1,8 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Quote } from 'lucide-react';
-import { api, API_URL } from '../../services/api';
+import { api } from '../../services/api';
 import { useI18n } from '../../i18n/I18nContext';
 import type { Client } from '../../types';
+import { Photo } from '../Photo';
 
 const MAX_TESTIMONIALS = 2;
 
@@ -15,10 +16,10 @@ function sectionTitle(clients: Client[], titles: { both: string; partners: strin
 
 function ClientMark({ client, decorative = false }: { client: Client; decorative?: boolean }) {
   const content = client.logo_url ? (
-    <img
-      src={`${API_URL}${client.logo_url}`}
+    <Photo
+      url={client.logo_url}
+      sizes="208px"
       alt={decorative ? '' : client.name}
-      loading="lazy"
       className="max-h-full max-w-full object-contain"
     />
   ) : (

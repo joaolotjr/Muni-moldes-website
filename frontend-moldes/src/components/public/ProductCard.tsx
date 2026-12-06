@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ImageOff, Minus, Plus, Trash2 } from 'lucide-react';
-import { API_URL } from '../../services/api';
 import { useSite } from '../../contexts/SiteContext';
 import { useQuote } from '../../contexts/QuoteContext';
 import { WhatsAppIcon } from '../icons/WhatsAppIcon';
 import { useI18n } from '../../i18n/I18nContext';
 import type { Product } from '../../types';
+import { Photo } from '../Photo';
 
 interface ProductCardProps {
   product: Product;
@@ -101,10 +101,10 @@ export function ProductCard({ product, view = 'grid' }: ProductCardProps) {
           className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-surface-low sm:h-24 sm:w-24"
         >
           {cover ? (
-            <img
-              src={`${API_URL}${cover}`}
+            <Photo
+              url={cover}
+              sizes="96px"
               alt={product.name}
-              loading="lazy"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
@@ -156,10 +156,10 @@ export function ProductCard({ product, view = 'grid' }: ProductCardProps) {
       >
         <div className="relative aspect-square overflow-hidden border-b border-line-soft bg-surface-low">
           {cover ? (
-            <img
-              src={`${API_URL}${cover}`}
+            <Photo
+              url={cover}
+              sizes="(min-width: 1024px) 300px, 50vw"
               alt={product.name}
-              loading="lazy"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
             />
           ) : (

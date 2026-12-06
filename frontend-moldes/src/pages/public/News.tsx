@@ -196,7 +196,7 @@ export function News() {
           ) : (
             <>
               <article className="card group relative flex flex-col overflow-hidden transition-colors hover:border-primary/65 md:min-h-[340px] md:flex-row">
-                <NewsCover url={featured.cover_image_url} className="h-48 sm:h-60 md:h-auto md:w-1/2" />
+                <NewsCover url={featured.cover_image_url} sizes="(min-width: 768px) 50vw, 100vw" className="h-48 sm:h-60 md:h-auto md:w-1/2" />
                 <div className="flex flex-col justify-center p-6 sm:p-8 md:w-1/2 md:p-10">
                   <Meta post={featured} featured />
                   <h2 className="heading-2 mt-4 transition-colors group-hover:text-primary">

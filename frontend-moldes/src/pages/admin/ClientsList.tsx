@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp, Handshake, Pencil, Plus, Trash2 } from 'lucide-react';
-import { api, API_URL } from '../../services/api';
+import { api } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import { clientTypeLabels, type Client, type ClientType } from '../../types';
+import { Photo } from '../../components/Photo';
 
 export function ClientsList() {
   const [clients, setClients] = useState<Client[]>([]);
@@ -122,7 +123,7 @@ export function ClientsList() {
                   <div className="flex min-w-0 items-center gap-3.5">
                     <span className="flex h-12 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line-soft bg-surface p-1.5">
                       {client.logo_url ? (
-                        <img src={`${API_URL}${client.logo_url}`} alt="" className="max-h-full max-w-full object-contain" />
+                        <Photo url={client.logo_url} sizes="96px" className="max-h-full max-w-full object-contain" />
                       ) : (
                         <Handshake className="h-5 w-5 text-outline" />
                       )}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, ImageOff, Minus, Plus, Trash2 } from 'lucide-react';
-import { api, API_URL } from '../../services/api';
+import { api } from '../../services/api';
 import { useSite } from '../../contexts/SiteContext';
 import { useQuote } from '../../contexts/QuoteContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
@@ -10,6 +10,7 @@ import { clampQuantity, MAX_QUANTITY, quoteMessageFor } from '../../utils/quote'
 import { useI18n } from '../../i18n/I18nContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { Product } from '../../types';
+import { Photo } from '../../components/Photo';
 
 export function QuoteList() {
   const site = useSite();
@@ -113,7 +114,7 @@ export function QuoteList() {
                       className="h-18 w-18 shrink-0 overflow-hidden rounded-lg border border-line-soft bg-surface-low sm:h-20 sm:w-20"
                     >
                       {item.image ? (
-                        <img src={`${API_URL}${item.image}`} alt="" className="h-full w-full object-cover" />
+                        <Photo url={item.image} sizes="80px" className="h-full w-full object-cover" />
                       ) : (
                         <span className="flex h-full items-center justify-center text-outline/60">
                           <ImageOff className="h-5 w-5" strokeWidth={1.5} />

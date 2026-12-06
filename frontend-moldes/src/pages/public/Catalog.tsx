@@ -8,6 +8,7 @@ import type { Collection, Product } from '../../types';
 import { useI18n } from '../../i18n/I18nContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { collectionCover, collectionsOf, countByCollectionId, matchesSearch } from '../../utils/products';
+import { Photo } from '../../components/Photo';
 
 type SortKey = 'featured' | 'newest' | 'name';
 type ViewMode = 'grid' | 'list';
@@ -100,9 +101,9 @@ export function Catalog() {
       <section className="relative isolate overflow-hidden border-b border-line bg-surface-low">
         {activeCover && (
           <>
-            <img
-              src={`${API_URL}${activeCover}`}
-              alt=""
+            <Photo
+              url={activeCover}
+              sizes="40vw"
               className="absolute inset-y-0 right-0 -z-10 hidden h-full w-2/5 object-cover md:block"
             />
             <span

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Image as ImageIcon, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
-import { api, API_URL } from '../../services/api';
+import { api } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import type { Collection, Product } from '../../types';
 import { collectionsOf, matchesSearch, secondaryCollectionsOf } from '../../utils/products';
+import { Photo } from '../../components/Photo';
 
 function StatusChip({ active }: { active: boolean }) {
   return active ? (
@@ -172,7 +173,7 @@ export function ProductsList() {
                       }`}
                     >
                       {cover ? (
-                        <img src={`${API_URL}${cover}`} alt="" className="h-full w-full object-cover" />
+                        <Photo url={cover} sizes="96px" className="h-full w-full object-cover" />
                       ) : (
                         <ImageIcon className="h-5 w-5 text-outline/50" />
                       )}

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp, FolderTree, Pencil, Plus, Trash2 } from 'lucide-react';
-import { api, API_URL } from '../../services/api';
+import { api } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import type { Collection, Product } from '../../types';
 import { countByCollectionId } from '../../utils/products';
+import { Photo } from '../../components/Photo';
 
 export function CollectionsList() {
   const [collections, setCollections] = useState<Collection[]>([]);
@@ -120,7 +121,7 @@ export function CollectionsList() {
                   <div className="flex min-w-0 items-center gap-3.5">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line-soft bg-surface-low text-primary">
                       {collection.cover_url ? (
-                        <img src={`${API_URL}${collection.cover_url}`} alt="" className="h-full w-full object-cover" />
+                        <Photo url={collection.cover_url} sizes="96px" className="h-full w-full object-cover" />
                       ) : (
                         <FolderTree className="h-5 w-5" />
                       )}
