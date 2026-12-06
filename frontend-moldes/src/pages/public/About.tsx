@@ -42,7 +42,7 @@ export function About() {
               </div>
             ) : (
               <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-line bg-white p-8 md:h-[24rem]">
-                <img src="/logo.png" alt={m.common.logoAlt} className="h-3/4 object-contain" />
+                <img src="/logo.webp" alt={m.common.logoAlt} className="h-3/4 object-contain" />
               </div>
             )}
           </div>

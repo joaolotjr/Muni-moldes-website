@@ -48,7 +48,7 @@ export function IntroSplash({ onDone }: { onDone: () => void }) {
             <circle cx="50" cy="50" r="48" pathLength={1} style={delay(150)} />
           </svg>
           <img
-            src="/logo.png"
+            src="/logo.webp"
             alt=""
             className="intro-seal absolute inset-[9%] h-[82%] w-[82%] rounded-full object-contain"
             style={delay(0)}

@@ -74,7 +74,7 @@ export function AboutImageField({ url, onChange }: Props) {
           <Photo url={url} sizes="320px" alt="Foto atual da página Sobre nós" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-outline">
-            <img src="/logo.png" alt="" className="h-16 w-16 opacity-60" />
+            <img src="/logo-192.webp" alt="" className="h-16 w-16 opacity-60" />
             Sem foto: o site mostra a logo.
           </div>
         )}

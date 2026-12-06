@@ -23,9 +23,9 @@
   --color-line-soft: #e7dfd5;
   --color-whatsapp: #128c7e;
 
-  --font-sans: 'Manrope', system-ui, sans-serif;
-  --font-serif: 'Noto Serif', Georgia, serif;
-  --font-heading: 'Noto Serif', Georgia, serif;
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --font-serif: 'Noto Serif Variable', Georgia, serif;
+  --font-heading: 'Noto Serif Variable', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Sombras sutis e nítidas (sem "nuvem" genérica) */

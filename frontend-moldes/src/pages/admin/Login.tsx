@@ -171,7 +171,7 @@ export function Login() {
       <main className="relative z-10 w-full max-w-[420px]">
         <div className="flex flex-col items-center rounded-xl border border-cocoa-line bg-surface p-6 sm:p-9">
           <div className="mb-7 flex w-full flex-col items-center text-center">
-            <img src="/logo.png" alt="" className="h-18 w-18 rounded-full border border-line bg-white p-1" />
+            <img src="/logo-192.webp" alt="" className="h-18 w-18 rounded-full border border-line bg-white p-1" />
             <p className="eyebrow mt-4">Painel administrativo</p>
             <h1 className="heading-2 mt-1.5">Muni Moldes</h1>
           </div>

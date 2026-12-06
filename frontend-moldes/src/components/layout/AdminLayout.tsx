@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { ExternalLink, FolderTree, LayoutDashboard, Menu, Package } from 'lucide-react';
 import { useIdleLogout } from '../../hooks/useIdleLogout';
@@ -114,7 +114,9 @@ export function AdminLayout() {
 
         <main className="flex-1 overflow-y-auto bg-surface">
           <div className="mx-auto max-w-[1280px] px-4 pb-24 pt-5 sm:px-6 sm:pt-7 md:px-8 md:pb-12 md:pt-8">
-            <Outlet />
+            <Suspense fallback={<p className="py-10 text-center text-ink-soft">Carregando...</p>}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
@@ -163,7 +163,7 @@ export function PublicLayout() {
       <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-md">
         <div className="container-page flex h-14 items-center justify-between gap-3 md:h-[72px]">
           <Link to={lp('/')} className="flex min-w-0 items-center gap-2.5">
-            <img src="/logo.png" alt="" className="h-9 w-9 shrink-0 md:h-11 md:w-11" />
+            <img src="/logo-192.webp" alt="" className="h-9 w-9 shrink-0 md:h-11 md:w-11" />
             <div className="min-w-0 leading-none">
               <span className="block truncate font-serif text-base font-bold tracking-[0.06em] text-ink md:text-lg">
                 {site.name}
@@ -323,7 +323,11 @@ export function PublicLayout() {
 
       <main className="flex flex-1 flex-col">
         {/* A chave recria a página ao trocar de língua, para buscar o conteúdo traduzido. */}
-        <Outlet key={lang} />
+        {/* Página ainda carregando (cada página é um arquivo separado): espaço
+            vazio, para o rodapé não subir e descer. */}
+        <Suspense fallback={<div className="min-h-[60vh] flex-1" />}>
+          <Outlet key={lang} />
+        </Suspense>
       </main>
 
       {/* Barra flutuante de resumo da lista de orçamento (thumb zone no mobile) */}
@@ -359,7 +363,7 @@ export function PublicLayout() {
         <div className="container-page grid gap-10 py-12 md:grid-cols-12 md:gap-10 md:py-16">
           <div className="md:col-span-4">
             <div className="flex items-center gap-3">
-              <img src="/logo.png" alt="" className="h-11 w-11 rounded-full bg-surface p-0.5" />
+              <img src="/logo-192.webp" alt="" className="h-11 w-11 rounded-full bg-surface p-0.5" />
               <div>
                 <p className="font-serif text-xl font-semibold tracking-wide text-surface">{site.name}</p>
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary-soft">

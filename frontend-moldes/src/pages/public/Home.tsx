@@ -231,7 +231,7 @@ export function Home() {
               </div>
             ) : (
               <div className="relative mx-auto flex max-w-xs items-center justify-center rounded-xl border border-cocoa-line bg-cocoa-soft p-8 lg:max-w-none lg:aspect-square">
-                <img src="/logo.png" alt={m.common.logoAlt} className="h-44 w-44 rounded-full object-contain sm:h-56 sm:w-56" />
+                <img src="/logo.webp" alt={m.common.logoAlt} className="h-44 w-44 rounded-full object-contain sm:h-56 sm:w-56" />
               </div>
             )}
           </div>
@@ -442,7 +442,7 @@ export function Home() {
                 </div>
               ) : (
                 <div className="mx-auto flex aspect-[4/3] max-w-md items-center justify-center rounded-xl border border-line bg-white p-8 lg:aspect-square">
-                  <img src="/logo.png" alt={m.common.logoAlt} className="h-3/4 object-contain" />
+                  <img src="/logo.webp" alt={m.common.logoAlt} className="h-3/4 object-contain" />
                 </div>
               )}
             </div>

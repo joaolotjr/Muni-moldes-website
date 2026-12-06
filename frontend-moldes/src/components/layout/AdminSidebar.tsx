@@ -99,7 +99,7 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
     <aside className="flex h-full w-64 shrink-0 flex-col border-r border-cocoa-line bg-cocoa text-surface">
       <div className="flex h-16 items-center justify-between gap-3 border-b border-cocoa-line px-4 md:h-[68px] md:px-5">
         <Link to="/admin" onClick={onNavigate} className="flex min-w-0 items-center gap-2.5">
-          <img src="/logo.png" alt="" className="h-9 w-9 shrink-0 rounded-full bg-surface p-0.5" />
+          <img src="/logo-192.webp" alt="" className="h-9 w-9 shrink-0 rounded-full bg-surface p-0.5" />
           <div className="min-w-0 leading-none">
             <span className="block truncate font-serif text-base font-bold tracking-[0.05em] text-surface">
               Muni Moldes
