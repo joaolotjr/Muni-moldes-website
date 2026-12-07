@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight, CloudUpload, Eye, Info, Loader2, Plus, Ruler, Save, X } from 'lucide-react';
-import { api, API_URL } from '../../services/api';
+import { api } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { ACCEPTED_IMAGES, imageFormData, imageRejection } from '../../utils/images';
 import { isoToLocalInput, localInputToIso } from '../../utils/dates';
@@ -11,6 +11,7 @@ import { useConfirm } from '../../contexts/ConfirmContext';
 import { VisibilityFields } from '../../components/admin/VisibilityFields';
 import { pathAfterSave } from '../../utils/translations';
 import { badgeLabels, type Collection, type Product, type ProductBadge, type ProductImage } from '../../types';
+import { Photo } from '../../components/Photo';
 
 /** Igual a MAX_COLLECTIONS no backend (save-product.dto.ts). */
 const MAX_COLLECTIONS = 5;
@@ -462,7 +463,7 @@ export function ProductForm() {
               <ul className="mt-4 grid grid-cols-3 gap-3">
                 {images.map((image, index) => (
                   <li key={image.id} className="relative aspect-square overflow-hidden rounded-lg border border-line">
-                    <img src={`${API_URL}${image.image_url}`} alt={`Foto ${index + 1}`} className="h-full w-full object-cover" />
+                    <Photo url={image.image_url} sizes="160px" alt={`Foto ${index + 1}`} className="h-full w-full object-cover" />
                     <button
                       type="button"
                       onClick={() => removeUploaded(image)}

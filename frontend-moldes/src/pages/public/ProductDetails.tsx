@@ -24,6 +24,7 @@ import { JsonLd } from '../../components/public/JsonLd';
 import { productLd } from '../../utils/structuredData';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { clampQuantity, MAX_QUANTITY } from '../../utils/quote';
+import { Photo } from '../../components/Photo';
 
 const QUICK_STEPS = [5, 10, 25, 50];
 
@@ -242,9 +243,11 @@ export function ProductDetails() {
                       aria-label={m.product.zoomOpen}
                       className="flex aspect-square w-full shrink-0 snap-center items-center justify-center bg-white lg:aspect-[4/3]"
                     >
-                      <img
-                        src={`${API_URL}${img.image_url}`}
+                      <Photo
+                        url={img.image_url}
+                        sizes="(min-width: 1024px) 50vw, 100vw"
                         alt={product.name}
+                        loading={index === 0 ? 'eager' : 'lazy'}
                         className="h-full w-full object-contain"
                       />
                     </button>
@@ -321,7 +324,7 @@ export function ProductDetails() {
                     activeIndex === index ? 'border-primary' : 'border-line hover:border-ink-soft'
                   }`}
                 >
-                  <img src={`${API_URL}${img.image_url}`} alt="" className="h-full w-full object-cover" />
+                  <Photo url={img.image_url} sizes="96px" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>

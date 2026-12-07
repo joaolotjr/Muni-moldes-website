@@ -11,10 +11,11 @@ import {
   Settings,
   SquarePen,
 } from 'lucide-react';
-import { api, API_URL } from '../../services/api';
+import { api } from '../../services/api';
 import { useSessionUser } from '../../services/session';
 import type { Permission } from '../../config/permissions';
 import type { Collection, NewsPost, Product } from '../../types';
+import { Photo } from '../../components/Photo';
 
 export function Dashboard() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -162,7 +163,7 @@ export function Dashboard() {
                     >
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line-soft bg-white">
                         {cover ? (
-                          <img src={`${API_URL}${cover}`} alt="" className="h-full w-full object-cover" />
+                          <Photo url={cover} sizes="96px" className="h-full w-full object-cover" />
                         ) : (
                           <ImageIcon className="h-4 w-4 text-outline/50" />
                         )}

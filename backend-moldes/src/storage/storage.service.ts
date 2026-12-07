@@ -8,15 +8,22 @@ import { ConfigService } from '@nestjs/config';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { randomUUID } from 'crypto';
 import { createReadStream } from 'fs';
-import { mkdir, stat, unlink, writeFile } from 'fs/promises';
+import { mkdir, readdir, stat, unlink, writeFile } from 'fs/promises';
 import { join } from 'path';
 import { Readable } from 'stream';
-import { processImage, UnreadableImageError } from './image-processing';
+import {
+  buildVariants,
+  IMAGE_VARIANTS,
+  processImage,
+  UnreadableImageError,
+  variantKey,
+} from './image-processing';
 
 export interface StoredFile {
   stream: Readable;
@@ -74,7 +81,8 @@ export class StorageService {
   /**
    * Compacta e guarda uma imagem enviada pelo painel. Devolve o endereço público
    * (/uploads/<arquivo>). Toda foto é guardada em WebP, já reduzida e sem
-   * metadados; o nome vem de um UUID, nunca do nome enviado.
+   * metadados; o nome vem de um UUID, nunca do nome enviado. Junto vão as
+   * versões menores (`-md` e `-sm`), usadas pelo site em telas pequenas.
    */
   async saveImage(
     file: Express.Multer.File | undefined,
@@ -98,25 +106,67 @@ export class StorageService {
     }
 
     const key = `${randomUUID()}.webp`;
+    const variants = await buildVariants(processed);
+    // As versões menores vão primeiro: quando o endereço da principal chega ao
+    // site, todas já existem.
+    await Promise.all(
+      variants.map((v) =>
+        this.save(variantKey(key, v.suffix), v.buffer, 'image/webp'),
+      ),
+    );
     await this.save(key, processed.buffer, 'image/webp');
     this.logger.log(
-      `Foto guardada: ${file.size} -> ${processed.buffer.length} bytes (${processed.width}x${processed.height})`,
+      `Foto guardada: ${file.size} -> ${processed.buffer.length} bytes (${processed.width}x${processed.height}), ${variants.length} versões menores`,
     );
     return `/uploads/${key}`;
   }
 
-  /** Apaga a imagem de um endereço /uploads/<arquivo>. Uma falha aqui só é registrada. */
+  /**
+   * Apaga a imagem de um endereço /uploads/<arquivo> e as versões menores dela.
+   * Uma falha aqui só é registrada.
+   */
   async removeByUrl(url: string | null | undefined): Promise<void> {
     if (!url) return;
     const key = url.replace(/^\/uploads\//, '');
-    try {
-      await this.remove(key);
-    } catch (error) {
-      this.logger.error(
-        `Não foi possível apagar ${key} do armazenamento`,
-        error instanceof Error ? error.stack : String(error),
-      );
+    const keys = [key, ...IMAGE_VARIANTS.map((v) => variantKey(key, v.suffix))];
+    await Promise.all(
+      keys.map((k) =>
+        this.remove(k).catch((error: unknown) =>
+          this.logger.error(
+            `Não foi possível apagar ${k} do armazenamento`,
+            error instanceof Error ? error.stack : String(error),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /** Todos os arquivos guardados. Usado pelo script que gera as versões menores. */
+  async listKeys(): Promise<string[]> {
+    if (this.s3) {
+      const keys: string[] = [];
+      let token: string | undefined;
+      do {
+        const page = await this.s3.send(
+          new ListObjectsV2Command({
+            Bucket: this.bucket,
+            ContinuationToken: token,
+          }),
+        );
+        for (const item of page.Contents ?? []) {
+          if (item.Key) keys.push(item.Key);
+        }
+        token = page.IsTruncated ? page.NextContinuationToken : undefined;
+      } while (token);
+      return keys;
     }
+    // Pasta ainda não criada (nenhuma foto enviada): lista vazia.
+    const entries = await readdir(this.localDir, { withFileTypes: true }).catch(
+      () => null,
+    );
+    return (entries ?? [])
+      .filter((entry) => entry.isFile())
+      .map((entry) => entry.name);
   }
 
   async save(key: string, body: Buffer, contentType: string): Promise<void> {

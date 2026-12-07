@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback, type CSSProperties, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Factory, MessagesSquare, Package, Search } from 'lucide-react';
-import { api, API_URL } from '../../services/api';
+import { api } from '../../services/api';
 import { useSite } from '../../contexts/SiteContext';
 import { WhatsAppIcon } from '../../components/icons/WhatsAppIcon';
 import { IntroSplash } from '../../components/public/IntroSplash';
@@ -15,6 +15,7 @@ import { JsonLd } from '../../components/public/JsonLd';
 import { organizationLd } from '../../utils/structuredData';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { ClientsSection } from '../../components/public/ClientsSection';
+import { Photo } from '../../components/Photo';
 
 const differentialIcons = [Factory, Package, MessagesSquare];
 
@@ -207,9 +208,11 @@ export function Home() {
                         index === 0 ? 'aspect-square lg:col-span-2 lg:aspect-[16/10]' : 'aspect-square lg:aspect-[4/3]'
                       }`}
                     >
-                      <img
-                        src={`${API_URL}${cover}`}
+                      <Photo
+                        url={cover}
+                        sizes={index === 0 ? '(min-width: 1024px) 40vw, 33vw' : '(min-width: 1024px) 20vw, 33vw'}
                         alt={product.name}
+                        loading="eager"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-cocoa/95 via-cocoa/60 to-transparent p-2.5 sm:p-3.5">
@@ -228,7 +231,7 @@ export function Home() {
               </div>
             ) : (
               <div className="relative mx-auto flex max-w-xs items-center justify-center rounded-xl border border-cocoa-line bg-cocoa-soft p-8 lg:max-w-none lg:aspect-square">
-                <img src="/logo.png" alt={m.common.logoAlt} className="h-44 w-44 rounded-full object-contain sm:h-56 sm:w-56" />
+                <img src="/logo.webp" alt={m.common.logoAlt} className="h-44 w-44 rounded-full object-contain sm:h-56 sm:w-56" />
               </div>
             )}
           </div>
@@ -276,10 +279,9 @@ export function Home() {
                       >
                         {cover && (
                           <>
-                            <img
-                              src={`${API_URL}${cover}`}
-                              alt=""
-                              loading="lazy"
+                            <Photo
+                              url={cover}
+                              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 260px"
                               className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
                             />
                             <span className={`absolute inset-0 -z-10 bg-linear-to-t ${collectionVeils[tone]}`} aria-hidden="true" />
@@ -431,16 +433,16 @@ export function Home() {
             <div className="lg:col-span-5">
               {site.aboutImageUrl ? (
                 <div className="overflow-hidden rounded-xl border border-line bg-white p-2">
-                  <img
-                    src={`${API_URL}${site.aboutImageUrl}`}
+                  <Photo
+                    url={site.aboutImageUrl}
+                    sizes="(min-width: 1024px) 40vw, 100vw"
                     alt={m.about.photoAlt}
-                    loading="lazy"
                     className="aspect-[4/3] w-full rounded-lg object-cover"
                   />
                 </div>
               ) : (
                 <div className="mx-auto flex aspect-[4/3] max-w-md items-center justify-center rounded-xl border border-line bg-white p-8 lg:aspect-square">
-                  <img src="/logo.png" alt={m.common.logoAlt} className="h-3/4 object-contain" />
+                  <img src="/logo.webp" alt={m.common.logoAlt} className="h-3/4 object-contain" />
                 </div>
               )}
             </div>

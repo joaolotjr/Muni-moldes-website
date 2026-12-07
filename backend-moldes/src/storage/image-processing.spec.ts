@@ -1,8 +1,11 @@
 import sharp from 'sharp';
 import {
+  buildVariants,
+  mainKeyOf,
   MAX_IMAGE_SIDE,
   processImage,
   UnreadableImageError,
+  variantKey,
 } from './image-processing';
 
 // Foto sintética com ruído, para o arquivo não comprimir a quase nada.
@@ -100,5 +103,43 @@ describe('processImage', () => {
     );
 
     await expect(processImage(svg)).rejects.toThrow(UnreadableImageError);
+  });
+});
+
+describe('versões menores', () => {
+  it('deriva o nome da versão a partir do nome da principal', () => {
+    const key = '0b9c4f1e-2f6a-4c55-9d1a-3e2f1a0b9c4f.webp';
+
+    expect(variantKey(key, 'sm')).toBe(
+      '0b9c4f1e-2f6a-4c55-9d1a-3e2f1a0b9c4f-sm.webp',
+    );
+    expect(mainKeyOf(variantKey(key, 'md'))).toBe(key);
+    // O UUID termina em hexadecimal, então a principal nunca parece versão.
+    expect(mainKeyOf(key)).toBeNull();
+  });
+
+  it('gera 1000 px e 400 px de uma foto grande', async () => {
+    const main = await processImage(await photo(2000, 1500).jpeg().toBuffer());
+
+    const variants = await buildVariants(main);
+    const sizes = await Promise.all(
+      variants.map(async (v) => {
+        const meta = await sharp(v.buffer).metadata();
+        return [v.suffix, meta.format, meta.width, meta.height];
+      }),
+    );
+
+    expect(sizes).toEqual([
+      ['md', 'webp', 1000, 750],
+      ['sm', 'webp', 400, 300],
+    ]);
+  });
+
+  it('não gera versão do mesmo tamanho ou maior que a foto', async () => {
+    const main = await processImage(await photo(900, 600).png().toBuffer());
+
+    const variants = await buildVariants(main);
+
+    expect(variants.map((v) => v.suffix)).toEqual(['sm']);
   });
 });

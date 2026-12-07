@@ -11,6 +11,7 @@ import { JsonLd } from '../../components/public/JsonLd';
 import { articleLd } from '../../utils/structuredData';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { NewsPost } from '../../types';
+import { Photo } from '../../components/Photo';
 
 export function NewsArticle() {
   const { slug } = useParams();
@@ -114,7 +115,12 @@ export function NewsArticle() {
 
         {post.cover_image_url && (
           <div className="mx-auto mt-7 max-w-4xl overflow-hidden rounded-xl border border-line bg-white p-2 sm:mt-10">
-            <img src={`${API_URL}${post.cover_image_url}`} alt="" className="max-h-[30rem] w-full rounded-lg object-cover" />
+            <Photo
+              url={post.cover_image_url}
+              sizes="(min-width: 896px) 896px, 100vw"
+              loading="eager"
+              className="max-h-[30rem] w-full rounded-lg object-cover"
+            />
           </div>
         )}
 

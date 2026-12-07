@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n/I18nContext';
 import { API_URL } from '../../services/api';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useSite } from '../../contexts/SiteContext';
+import { Photo } from '../../components/Photo';
 
 export function About() {
   const site = useSite();
@@ -31,15 +32,17 @@ export function About() {
           <div className="md:col-span-6 lg:col-span-7">
             {site.aboutImageUrl ? (
               <div className="overflow-hidden rounded-xl border border-line bg-white p-2">
-                <img
-                  src={`${API_URL}${site.aboutImageUrl}`}
+                <Photo
+                  url={site.aboutImageUrl}
+                  sizes="(min-width: 1024px) 55vw, (min-width: 768px) 50vw, 100vw"
                   alt={m.about.photoAlt}
+                  loading="eager"
                   className="aspect-[4/3] w-full rounded-lg object-cover md:h-[24rem]"
                 />
               </div>
             ) : (
               <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-line bg-white p-8 md:h-[24rem]">
-                <img src="/logo.png" alt={m.common.logoAlt} className="h-3/4 object-contain" />
+                <img src="/logo.webp" alt={m.common.logoAlt} className="h-3/4 object-contain" />
               </div>
             )}
           </div>

@@ -11,6 +11,9 @@
     "tailwind": "tailwindcss"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/noto-serif": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "axios": "^1.21.1",
     "clsx": "^2.1.1",

@@ -1,38 +1,47 @@
+import { lazy, Suspense, type ComponentType } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AdminLayout } from './components/layout/AdminLayout';
-import { Login } from './pages/admin/Login';
-import { Dashboard } from './pages/admin/Dashboard';
-import { ProductsList } from './pages/admin/ProductsList';
-import { ProductForm } from './pages/admin/ProductForm';
-import { CollectionsList } from './pages/admin/CollectionsList';
-import { CollectionForm } from './pages/admin/CollectionForm';
 import { ToastProvider } from './contexts/ToastContext';
 import { ConfirmProvider } from './contexts/ConfirmContext';
 import { SiteProvider } from './contexts/SiteContext';
-import { Settings } from './pages/admin/Settings';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { Home } from './pages/public/Home';
-import { Catalog } from './pages/public/Catalog';
-import { ProductDetails } from './pages/public/ProductDetails';
-import { About } from './pages/public/About';
-import { Contact } from './pages/public/Contact';
-import { News } from './pages/public/News';
-import { NewsArticle } from './pages/public/NewsArticle';
-import { NewsList } from './pages/admin/NewsList';
-import { NewsForm } from './pages/admin/NewsForm';
-import { UsersList } from './pages/admin/UsersList';
-import { UserForm } from './pages/admin/UserForm';
-import { Account } from './pages/admin/Account';
-import { ActivityLog } from './pages/admin/ActivityLog';
 import { RequirePermission } from './components/admin/RequirePermission';
 import { QuoteProvider } from './contexts/QuoteContext';
-import { QuoteList } from './pages/public/QuoteList';
-import { ClientsList } from './pages/admin/ClientsList';
-import { TranslationsReview } from './pages/admin/TranslationsReview';
-import { EntityTranslation } from './pages/admin/EntityTranslation';
 import { I18nProvider } from './i18n/I18nContext';
 import { SEGMENTS, type Lang } from './i18n/paths';
-import { ClientForm } from './pages/admin/ClientForm';
+
+// Cada página vira um arquivo separado, baixado só quando alguém abre a página.
+// Quem visita o site não baixa o código do painel, e vice-versa. A home fica no
+// arquivo principal, porque é a porta de entrada mais comum.
+// (As páginas exportam com nome; lazy() precisa de um export default.)
+const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
+  lazy(() => load().then((module) => ({ default: module[name] })));
+
+const AdminLayout = page(() => import('./components/layout/AdminLayout'), 'AdminLayout');
+const Login = page(() => import('./pages/admin/Login'), 'Login');
+const Dashboard = page(() => import('./pages/admin/Dashboard'), 'Dashboard');
+const ProductsList = page(() => import('./pages/admin/ProductsList'), 'ProductsList');
+const ProductForm = page(() => import('./pages/admin/ProductForm'), 'ProductForm');
+const CollectionsList = page(() => import('./pages/admin/CollectionsList'), 'CollectionsList');
+const CollectionForm = page(() => import('./pages/admin/CollectionForm'), 'CollectionForm');
+const Settings = page(() => import('./pages/admin/Settings'), 'Settings');
+const Catalog = page(() => import('./pages/public/Catalog'), 'Catalog');
+const ProductDetails = page(() => import('./pages/public/ProductDetails'), 'ProductDetails');
+const About = page(() => import('./pages/public/About'), 'About');
+const Contact = page(() => import('./pages/public/Contact'), 'Contact');
+const News = page(() => import('./pages/public/News'), 'News');
+const NewsArticle = page(() => import('./pages/public/NewsArticle'), 'NewsArticle');
+const NewsList = page(() => import('./pages/admin/NewsList'), 'NewsList');
+const NewsForm = page(() => import('./pages/admin/NewsForm'), 'NewsForm');
+const UsersList = page(() => import('./pages/admin/UsersList'), 'UsersList');
+const UserForm = page(() => import('./pages/admin/UserForm'), 'UserForm');
+const Account = page(() => import('./pages/admin/Account'), 'Account');
+const ActivityLog = page(() => import('./pages/admin/ActivityLog'), 'ActivityLog');
+const QuoteList = page(() => import('./pages/public/QuoteList'), 'QuoteList');
+const ClientsList = page(() => import('./pages/admin/ClientsList'), 'ClientsList');
+const TranslationsReview = page(() => import('./pages/admin/TranslationsReview'), 'TranslationsReview');
+const EntityTranslation = page(() => import('./pages/admin/EntityTranslation'), 'EntityTranslation');
+const ClientForm = page(() => import('./pages/admin/ClientForm'), 'ClientForm');
 
 /** Páginas do site público. Em inglês, o primeiro trecho do endereço é traduzido (i18n/paths.ts). */
 function publicPages(lang: Lang) {
@@ -59,6 +68,9 @@ export default function App() {
     <QuoteProvider>
     <ToastProvider>
       <ConfirmProvider>
+          {/* Enquanto o arquivo do painel ou do login chega. As páginas dentro dos
+              layouts têm o próprio aviso de carregamento (Outlet). */}
+          <Suspense fallback={<div className="min-h-screen bg-surface" />}>
           <Routes>
             {/* Site público: português na raiz, inglês em /en */}
             <Route path="/" element={<PublicLayout />}>{publicPages('pt')}</Route>
@@ -96,6 +108,7 @@ export default function App() {
             {/* Catch all */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
       </ConfirmProvider>
     </ToastProvider>
     </QuoteProvider>
