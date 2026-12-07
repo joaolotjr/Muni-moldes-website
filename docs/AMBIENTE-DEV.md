@@ -40,3 +40,40 @@ pelo caminho do repositório e copia para `~/.config/systemd/user/`.
    parado; a API tenta de novo a cada 10 segundos.
 3. Porta ocupada: o site usa `--strictPort` e não muda de porta sozinho. Veja
    quem está usando com `ss -ltnp | grep 3000`.
+
+## Testes do frontend
+
+**Testes de unidade** (Vitest, segundos, sem API nem banco):
+
+```bash
+cd frontend-moldes
+npm test              # uma vez
+npm run test:watch    # de novo a cada alteração
+```
+
+**Testes de ponta a ponta** (Playwright, cerca de 2 minutos no Pi): um navegador
+de verdade usa o site e o painel. O Playwright sobe sozinho uma API na porta
+3334 e o site na 3100, com um banco só de testes (`muni_e2e`) que é zerado a
+cada rodada. O banco, as fotos e as portas do ambiente de desenvolvimento não
+são tocados.
+
+Uma vez só, criar o banco de testes no mesmo Postgres:
+
+```bash
+docker exec muni_moldes_db createdb -U <DB_USER do backend-moldes/.env> muni_e2e
+```
+
+Depois, a cada rodada:
+
+```bash
+cd backend-moldes && npm run build    # os testes usam a API compilada
+cd ../frontend-moldes && npm run e2e
+```
+
+- No Pi, o navegador usado é o Brave (`/usr/bin/brave-browser`). Para outro,
+  defina `E2E_BROWSER_PATH`.
+- O script que zera o banco recusa qualquer banco cujo nome não tenha `e2e`.
+- Quando um teste falha, a captura de tela e o rastro ficam em
+  `frontend-moldes/test-results/`: `npx playwright show-trace <arquivo>.zip`.
+- No CI, o job "ponta a ponta" faz o mesmo com um Postgres vazio, e o
+  relatório fica como artefato quando algo falha.

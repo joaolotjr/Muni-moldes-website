@@ -70,6 +70,61 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
 
+  # Testes de ponta a ponta (item 5.3): navegador de verdade usando o site e o
+  # painel, com a API compilada e um Postgres vazio só para isso.
+  e2e:
+    name: ponta a ponta
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          # O nome precisa ter "e2e": é a trava do e2e/reset-db.mjs.
+          POSTGRES_DB: muni_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      E2E_DB_HOST: localhost
+      E2E_DB_PORT: '5432'
+      E2E_DB_USER: ci
+      E2E_DB_PASSWORD: ci
+      E2E_DB_NAME: muni_e2e
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: |
+            backend-moldes/package-lock.json
+            frontend-moldes/package-lock.json
+      - name: Compilar a API
+        working-directory: backend-moldes
+        run: npm ci && npm run build
+      - name: Instalar o site e o navegador
+        working-directory: frontend-moldes
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Testes de ponta a ponta
+        working-directory: frontend-moldes
+        run: npm run e2e
+      - name: Relatório dos testes (quando falham)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-e2e
+          path: |
+            frontend-moldes/playwright-report
+            frontend-moldes/test-results
+          retention-days: 7
+
   # Aplica as migrações num banco vazio e confere se as entidades batem com elas:
   # mudar uma entidade sem criar a migração correspondente deixa este job vermelho.
   banco:
