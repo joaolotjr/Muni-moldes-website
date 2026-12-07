@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { NotFound } from './components/public/NotFound';
 import { ToastProvider } from './contexts/ToastContext';
 import { ConfirmProvider } from './contexts/ConfirmContext';
 import { SiteProvider } from './contexts/SiteContext';
@@ -56,6 +57,8 @@ function publicPages(lang: Lang) {
       <Route path={`${seg('noticias')}/:slug`} element={<NewsArticle />} />
       <Route path={seg('contato')} element={<Contact />} />
       <Route path={seg('orcamento')} element={<QuoteList />} />
+      {/* Endereço desconhecido: página 404, com o cabeçalho e o rodapé do site. */}
+      <Route path="*" element={<NotFound />} />
     </>
   );
 }
@@ -75,7 +78,6 @@ export default function App() {
             {/* Site público: português na raiz, inglês em /en */}
             <Route path="/" element={<PublicLayout />}>{publicPages('pt')}</Route>
             <Route path="/en" element={<PublicLayout />}>{publicPages('en')}</Route>
-            <Route path="/en/*" element={<Navigate to="/en" replace />} />
             
             {/* Admin Login */}
             <Route path="/admin/login" element={<Login />} />
@@ -105,8 +107,6 @@ export default function App() {
               <Route path="minha-conta" element={<Account />} />
             </Route>
 
-            {/* Catch all */}
-            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </Suspense>
       </ConfirmProvider>
