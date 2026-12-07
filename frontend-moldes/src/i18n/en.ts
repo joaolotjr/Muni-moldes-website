@@ -78,6 +78,15 @@ export const en: Messages = {
     restricted: 'Staff area',
     email: 'Email',
   },
+  notFound: {
+    eyebrow: 'Error 404',
+    title: 'Page not found',
+    text: 'The address may have changed or the link may be incomplete. Search for a mold by name or code, or use one of the shortcuts.',
+    searchLabel: 'Search molds',
+    searchPlaceholder: 'Mold or code',
+    search: 'Search',
+    shortcuts: 'Shortcuts',
+  },
   intro: { tagline: 'Mold factory' },
   home: {
     exploreCatalog: 'Explore the catalog',

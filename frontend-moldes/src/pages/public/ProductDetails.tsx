@@ -25,6 +25,7 @@ import { productLd } from '../../utils/structuredData';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { clampQuantity, MAX_QUANTITY } from '../../utils/quote';
 import { Photo } from '../../components/Photo';
+import { NotFound } from '../../components/public/NotFound';
 
 const QUICK_STEPS = [5, 10, 25, 50];
 
@@ -122,17 +123,7 @@ export function ProductDetails() {
   }
 
   if (!product) {
-    return (
-      <div className="container-page flex flex-1 flex-col items-start justify-center py-20">
-        <p className="eyebrow">{m.catalog.eyebrow}</p>
-        <h1 className="heading-1 mt-3">{m.product.notFoundTitle}</h1>
-        <p className="mt-4 max-w-md text-ink-soft">{m.product.notFoundText}</p>
-        <Link to={lp('/catalogo')} className="btn btn-primary mt-8">
-          <ArrowLeft className="h-4 w-4" />
-          {m.common.backToCatalog}
-        </Link>
-      </div>
-    );
+    return <NotFound title={m.product.notFoundTitle} text={m.product.notFoundText} />;
   }
 
   const images = product.images ?? [];

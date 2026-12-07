@@ -83,6 +83,15 @@ export const pt = {
     restricted: 'Área restrita',
     email: 'E-mail',
   },
+  notFound: {
+    eyebrow: 'Erro 404',
+    title: 'Página não encontrada',
+    text: 'O endereço pode ter mudado ou o link estar incompleto. Procure o molde pelo nome ou código, ou siga por um dos atalhos.',
+    searchLabel: 'Buscar moldes',
+    searchPlaceholder: 'Molde ou código',
+    search: 'Buscar',
+    shortcuts: 'Atalhos',
+  },
   intro: { tagline: 'Fábrica de moldes' },
   home: {
     exploreCatalog: 'Explorar catálogo',

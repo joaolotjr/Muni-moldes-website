@@ -12,6 +12,7 @@ import { articleLd } from '../../utils/structuredData';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { NewsPost } from '../../types';
 import { Photo } from '../../components/Photo';
+import { NotFound } from '../../components/public/NotFound';
 
 export function NewsArticle() {
   const { slug } = useParams();
@@ -64,17 +65,7 @@ export function NewsArticle() {
   }
 
   if (!post) {
-    return (
-      <div className="container-page flex flex-1 flex-col items-start justify-center py-20">
-        <p className="eyebrow">{t.eyebrow}</p>
-        <h1 className="heading-1 mt-3">{t.notFoundTitle}</h1>
-        <p className="mt-4 max-w-md text-ink-soft">{t.notFoundText}</p>
-        <Link to={lp('/noticias')} className="btn btn-primary mt-8">
-          <ArrowLeft className="h-4 w-4" />
-          {t.viewAll}
-        </Link>
-      </div>
-    );
+    return <NotFound title={t.notFoundTitle} text={t.notFoundText} />;
   }
 
   const shareUrl = `https://wa.me/?text=${encodeURIComponent(`${post.title}\n${window.location.href}`)}`;
