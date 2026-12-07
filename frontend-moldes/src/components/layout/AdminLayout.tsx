@@ -5,6 +5,7 @@ import { useIdleLogout } from '../../hooks/useIdleLogout';
 import { useSessionUser } from '../../services/session';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { AdminSidebar } from './AdminSidebar';
+import { IdleWarning } from '../admin/IdleWarning';
 
 function initials(name: string | null | undefined) {
   if (!name) return 'AD';
@@ -29,7 +30,7 @@ export function AdminLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const user = useSessionUser();
-  useIdleLogout();
+  const idle = useIdleLogout();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -53,6 +54,7 @@ export function AdminLayout() {
 
   return (
     <div className="flex h-dvh overflow-hidden bg-surface font-sans text-ink antialiased selection:bg-primary-soft/50 selection:text-primary-dark">
+      <IdleWarning secondsLeft={idle.secondsLeft} onStay={idle.stayConnected} />
       {/* Menu lateral em cacau: fixo no desktop, gaveta no celular */}
       <div className="hidden md:flex">
         <AdminSidebar />

@@ -12,6 +12,8 @@ import { VisibilityFields } from '../../components/admin/VisibilityFields';
 import { pathAfterSave } from '../../utils/translations';
 import { badgeLabels, type Collection, type Product, type ProductBadge, type ProductImage } from '../../types';
 import { Photo } from '../../components/Photo';
+import { useFormDraft } from '../../hooks/useFormDraft';
+import { DraftNotice } from '../../components/admin/DraftNotice';
 
 /** Igual a MAX_COLLECTIONS no backend (save-product.dto.ts). */
 const MAX_COLLECTIONS = 5;
@@ -55,6 +57,9 @@ export function ProductForm() {
   const [slugLocked, setSlugLocked] = useState(Boolean(id));
   const [images, setImages] = useState<ProductImage[]>([]);
   const [queue, setQueue] = useState<File[]>([]);
+
+  // Rascunho no navegador (item 5.2): os dados não se perdem se o painel sair por inatividade.
+  const draft = useFormDraft({ form: 'produto', id, value: form, ready: !loadingProduct, onRestore: setForm });
 
   const update = (changes: Partial<typeof emptyForm>) => setForm((current) => ({ ...current, ...changes }));
 
@@ -203,6 +208,7 @@ export function ProductForm() {
         const res = await api.post<Product>('/products', payload);
         productId = res.data.id;
       }
+      draft.clear();
     } catch (error) {
       setSaving(false);
       return showToast(
@@ -242,6 +248,9 @@ export function ProductForm() {
 
   return (
     <form onSubmit={handleSubmit}>
+      <div className="mb-6 empty:hidden">
+        <DraftNotice draft={draft.draft} onRestore={draft.restore} onDiscard={draft.discard} />
+      </div>
       <div className="mb-6 flex flex-col items-start justify-between gap-5 md:mb-10 md:flex-row md:items-center">
         <div>
           <nav className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-ink-soft" aria-label="Você está em">

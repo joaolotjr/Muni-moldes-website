@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft, Bold, ChevronDown, CloudUpload, Eye, Heading2, Italic, Link as LinkIcon,
@@ -12,6 +12,8 @@ import { ACCEPTED_IMAGES, imageFormData, imageRejection } from '../../utils/imag
 import { Markdown } from '../../components/public/Markdown';
 import { pathAfterSave } from '../../utils/translations';
 import type { NewsCategory, NewsPost, NewsStatus } from '../../types';
+import { useFormDraft } from '../../hooks/useFormDraft';
+import { DraftNotice } from '../../components/admin/DraftNotice';
 
 const MAX_TAGS = 10;
 
@@ -57,6 +59,17 @@ export function NewsForm() {
   const [savedCover, setSavedCover] = useState<string | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [removeCover, setRemoveCover] = useState(false);
+
+  // Rascunho no navegador (item 5.2): o texto não se perde se o painel sair por inatividade.
+  const draftValue = useMemo(() => ({ title, content, excerpt, category, tags }), [title, content, excerpt, category, tags]);
+  const restoreDraft = useCallback((value: typeof draftValue) => {
+    setTitle(value.title);
+    setContent(value.content);
+    setExcerpt(value.excerpt);
+    setCategory(value.category);
+    setTags(value.tags);
+  }, []);
+  const draft = useFormDraft({ form: 'noticia', id, value: draftValue, ready: !loadingPost, onRestore: restoreDraft });
 
   useEffect(() => {
     if (!id) return;
@@ -169,6 +182,7 @@ export function NewsForm() {
         ? await api.put<NewsPost>(`/news/${postId}`, payload)
         : await api.post<NewsPost>('/news', payload);
       postId = data.id;
+      draft.clear();
     } catch (error) {
       setSaving(null);
       return showToast(apiErrorMessage(error, 'Erro ao salvar a notícia.'), 'error');
@@ -201,6 +215,9 @@ export function NewsForm() {
 
   return (
     <div className="text-ink">
+      <div className="mb-6 empty:hidden">
+        <DraftNotice draft={draft.draft} onRestore={draft.restore} onDiscard={draft.discard} />
+      </div>
       <div className="mb-6 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <Link to="/admin/noticias" className="mb-2 inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold text-ink-soft transition-colors hover:text-primary">

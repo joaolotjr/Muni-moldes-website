@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, logout } from '../services/api';
 import {
   getIdleMs,
@@ -11,7 +11,10 @@ import {
 } from '../services/session';
 
 const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'scroll', 'touchstart'] as const;
-const CHECK_EVERY_MS = 5_000;
+// Confere a cada segundo, para a contagem regressiva do aviso andar certinho.
+const CHECK_EVERY_MS = 1_000;
+/** Quanto antes de sair o aviso aparece. */
+export const WARN_BEFORE_MS = 60_000;
 const ACTIVITY_THROTTLE_MS = 2_000;
 const REFRESH_AFTER_MS = 60_000;
 
@@ -22,8 +25,21 @@ const REFRESH_AFTER_MS = 60_000;
  * Enquanto houver atividade, a sessão (um cookie HttpOnly) é renovada em
  * segundo plano; sem atividade ela vence sozinha no servidor, um minuto depois
  * desse prazo.
+ *
+ * Devolve quantos segundos faltam quando está no último minuto (para o aviso
+ * em IdleWarning.tsx) e `stayConnected`, para quem está lendo a tela sem mexer.
  */
 export function useIdleLogout() {
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  // A função de renovação mora dentro do efeito; o botão do aviso usa esta ref.
+  const renewRef = useRef<() => void>(() => undefined);
+
+  const stayConnected = useCallback(() => {
+    touchActivity();
+    setSecondsLeft(null);
+    renewRef.current();
+  }, []);
+
   useEffect(() => {
     let lastWrite = 0;
     let refreshing = false;
@@ -62,12 +78,17 @@ export function useIdleLogout() {
       }
     };
 
+    renewRef.current = () => void refreshIfNeeded();
+
     const check = () => {
       if (!getSessionUser()) return;
       if (expired()) {
         logout('inatividade');
         return;
       }
+      // A última atividade vale para todas as abas do painel (localStorage).
+      const remaining = getIdleMs() - (Date.now() - getLastActivity());
+      setSecondsLeft(remaining <= WARN_BEFORE_MS ? Math.ceil(remaining / 1000) : null);
       void refreshIfNeeded();
     };
 
@@ -85,4 +106,6 @@ export function useIdleLogout() {
       window.clearInterval(timer);
     };
   }, []);
+
+  return { secondsLeft, stayConnected };
 }
