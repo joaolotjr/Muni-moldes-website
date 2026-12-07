@@ -152,7 +152,7 @@ export function QuoteList() {
                             value={item.quantity}
                             onChange={(e) => setQuantity(item.productId, clampQuantity(Number(e.target.value)))}
                             aria-label={t.quantityOf(item.name)}
-                            className="h-10 w-14 border-x border-line bg-white text-center font-mono text-sm font-semibold [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+                            className="h-10 w-14 border-x border-line bg-white text-center font-mono text-sm font-semibold [appearance:textfield] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-inner-spin-button]:appearance-none"
                           />
                           <button
                             type="button"

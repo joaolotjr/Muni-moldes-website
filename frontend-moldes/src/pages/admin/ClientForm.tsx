@@ -211,7 +211,7 @@ export function ClientForm() {
           <p className="mb-4 ml-1 text-[13px] text-outline">
             De preferência em PNG com fundo transparente. A imagem é reduzida automaticamente.
           </p>
-          <input ref={logoInput} type="file" accept={ACCEPTED_IMAGES.join(',')} onChange={handleLogo} className="sr-only" tabIndex={-1} />
+          <input ref={logoInput} type="file" accept={ACCEPTED_IMAGES.join(',')} onChange={handleLogo} className="sr-only" tabIndex={-1} aria-label="Escolher o logo" />
           {/* Fundo claro do site, para ver como o logo fica de verdade */}
           <div className="flex h-36 items-center justify-center rounded-xl border border-line bg-surface p-6">
             {shownLogo ? (

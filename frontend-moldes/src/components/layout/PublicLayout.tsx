@@ -16,6 +16,7 @@ import { useSiteContext } from '../../contexts/SiteContext';
 import { useQuote } from '../../contexts/QuoteContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { LANGS } from '../../i18n/paths';
+import { SkipLink } from './SkipLink';
 
 const HINT_KEY = 'muni_lang_hint_closed';
 
@@ -25,11 +26,12 @@ function QuoteListLink({ count }: { count: number }) {
   return (
     <Link
       to={lp('/orcamento')}
-      aria-label={count ? m.quoteList.labelWithCount(count) : m.quoteList.label}
       title={m.quoteList.label}
       className="relative flex h-10 items-center gap-2 rounded-lg border border-line bg-white px-3 text-ink transition-colors hover:border-primary hover:text-primary"
     >
-      <ClipboardList className="h-4 w-4" />
+      <ClipboardList className="h-4 w-4" aria-hidden="true" />
+      {/* Nome para o leitor de tela com o número que aparece na tela: "Lista de orçamento: 2". */}
+      <span className="sr-only">{m.quoteList.label}: </span>
       <span className="font-mono text-xs font-medium">{count}</span>
     </Link>
   );
@@ -157,6 +159,7 @@ export function PublicLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-surface font-sans text-ink selection:bg-primary-soft/50 selection:text-primary-dark">
+      <SkipLink label={m.nav.skipToContent} />
       <LangHint />
 
       {/* Cabeçalho compacto no celular (56px), editorial no desktop */}
@@ -321,7 +324,7 @@ export function PublicLayout() {
         </div>
       )}
 
-      <main className="flex flex-1 flex-col">
+      <main id="conteudo" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
         {/* A chave recria a página ao trocar de língua, para buscar o conteúdo traduzido. */}
         {/* Página ainda carregando (cada página é um arquivo separado): espaço
             vazio, para o rodapé não subir e descer. */}

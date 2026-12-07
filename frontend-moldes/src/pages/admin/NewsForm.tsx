@@ -266,7 +266,7 @@ export function NewsForm() {
               maxLength={200}
               onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}
               placeholder="Digite o título da notícia..."
-              className="field-sizing-content block w-full resize-none border-none bg-transparent p-0 font-serif text-2xl font-semibold leading-tight text-ink placeholder:text-line focus:outline-none sm:text-4xl"
+              className="field-sizing-content block w-full resize-none border-none bg-transparent p-0 font-serif text-2xl font-semibold leading-tight text-ink placeholder:text-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-4xl"
             />
           </div>
 
@@ -313,7 +313,7 @@ export function NewsForm() {
                 onChange={(e) => setContent(e.target.value)}
                 aria-label="Texto da notícia"
                 placeholder="Comece a escrever o conteúdo da sua notícia aqui..."
-                className="w-full flex-1 resize-none border-none bg-transparent p-5 text-base leading-relaxed text-ink placeholder:text-line focus:outline-none sm:p-6"
+                className="w-full flex-1 resize-none border-none bg-transparent p-5 text-base leading-relaxed text-ink placeholder:text-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:p-6"
               />
             )}
           </div>
@@ -326,7 +326,7 @@ export function NewsForm() {
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-4">
           <div className={panelClass}>
             <h2 className="heading-3 mb-4">Imagem de destaque</h2>
-            <input ref={fileRef} type="file" accept={ACCEPTED_IMAGES.join(',')} onChange={handleFile} className="sr-only" tabIndex={-1} />
+            <input ref={fileRef} type="file" accept={ACCEPTED_IMAGES.join(',')} onChange={handleFile} className="sr-only" tabIndex={-1} aria-label="Escolher a imagem de destaque" />
             {coverSrc ? (
               <div>
                 <img src={coverSrc} alt="Imagem de destaque escolhida" className="aspect-[4/3] w-full rounded-lg object-cover" />
@@ -389,7 +389,7 @@ export function NewsForm() {
                   onKeyDown={handleTagKey}
                   onBlur={addTag}
                   placeholder="Adicionar tag e pressionar Enter"
-                  className="w-full border-none bg-transparent p-0 text-base text-ink placeholder:text-line focus:outline-none"
+                  className="w-full border-none bg-transparent p-0 text-base text-ink placeholder:text-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
                 />
               </div>
               {tags.length > 0 && (

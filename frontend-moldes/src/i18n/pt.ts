@@ -39,6 +39,7 @@ export const pt = {
     hintClose: 'Close',
   },
   nav: {
+    skipToContent: 'Pular para o conteúdo',
     home: 'Início',
     catalog: 'Catálogo',
     about: 'Sobre nós',
@@ -70,7 +71,6 @@ export const pt = {
   },
   quoteList: {
     label: 'Lista de orçamento',
-    labelWithCount: (n: number) => `Lista de orçamento: ${plural(n, 'modelo', 'modelos')}`,
     viewBar: 'Ver orçamento',
   },
   footer: {
@@ -134,6 +134,7 @@ export const pt = {
   },
   badges: { new: 'Lançamento', bestseller: 'Mais vendido' },
   catalog: {
+    resultsTitle: 'Moldes do catálogo',
     eyebrow: 'Catálogo',
     title: 'Catálogo de moldes',
     text: 'Escolha os modelos e peça o orçamento da quantidade que você precisa.',
@@ -161,7 +162,9 @@ export const pt = {
     inList: 'Na lista',
     add: 'Adicionar',
     addToList: 'Adicionar à lista',
-    addAria: (name: string) => `Adicionar ${name} à lista de orçamento`,
+    // Começa com o texto do botão ("Adicionar" / "Adicionar à lista"): quem usa
+    // comando de voz fala o que vê na tela (WCAG 2.5.3).
+    addAria: (name: string) => `Adicionar à lista de orçamento: ${name}`,
     quoteOnlyAria: (name: string) => `Pedir orçamento só do molde ${name} pelo WhatsApp`,
     quoteOnlyTitle: 'Orçamento só deste molde pelo WhatsApp',
     quoteOnly: 'Orçamento só deste molde',

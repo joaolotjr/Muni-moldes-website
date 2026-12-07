@@ -212,6 +212,8 @@ export function Catalog() {
         </aside>
 
         <div className="min-w-0 flex-1">
+          {/* Título só para leitor de tela: os cartões (h3) ficam abaixo de um h2. */}
+          <h2 className="sr-only">{m.catalog.resultsTitle}</h2>
           {/* Toolbar técnica: contagem + alternador Grade/Lista + Ordenação */}
           <div className="mb-4 flex items-center justify-between gap-2 sm:mb-6">
             <p className="font-mono text-xs text-ink-soft" aria-live="polite">
@@ -251,7 +253,7 @@ export function Catalog() {
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="h-10 cursor-pointer rounded-lg border border-line bg-white px-2.5 text-xs font-medium text-ink focus:border-primary focus:outline-none sm:px-3 sm:text-sm"
+                  className="h-10 cursor-pointer rounded-lg border border-line bg-white px-2.5 text-xs font-medium text-ink focus:border-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-3 sm:text-sm"
                 >
                   <option value="featured">{m.catalog.sortFeatured}</option>
                   <option value="newest">{m.catalog.sortNewest}</option>

@@ -6,6 +6,7 @@ import { useSessionUser } from '../../services/session';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { AdminSidebar } from './AdminSidebar';
 import { IdleWarning } from '../admin/IdleWarning';
+import { SkipLink } from './SkipLink';
 
 function initials(name: string | null | undefined) {
   if (!name) return 'AD';
@@ -54,6 +55,7 @@ export function AdminLayout() {
 
   return (
     <div className="flex h-dvh overflow-hidden bg-surface font-sans text-ink antialiased selection:bg-primary-soft/50 selection:text-primary-dark">
+      <SkipLink label="Pular para o conteúdo" />
       <IdleWarning secondsLeft={idle.secondsLeft} onStay={idle.stayConnected} />
       {/* Menu lateral em cacau: fixo no desktop, gaveta no celular */}
       <div className="hidden md:flex">
@@ -98,23 +100,25 @@ export function AdminLayout() {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Ver site (abre em nova aba)"
               className="flex h-10 items-center gap-2 rounded-lg border border-line bg-white px-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-soft transition-colors hover:border-primary hover:text-primary"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Ver site</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline" aria-hidden="true">Ver site</span>
             </a>
             <Link
               to="/admin/minha-conta"
               title={`${userName} · Minha conta`}
-              aria-label="Minha conta"
               className="flex h-10 w-10 items-center justify-center rounded-lg bg-cocoa font-mono text-xs font-semibold text-primary-soft transition hover:bg-cocoa-soft"
             >
+              {/* Nome para o leitor de tela: "Minha conta: AE" (inclui o que aparece na tela). */}
+              <span className="sr-only">Minha conta: </span>
               {initials(userName)}
             </Link>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto bg-surface">
+        <main id="conteudo" tabIndex={-1} className="flex-1 overflow-y-auto bg-surface focus:outline-none">
           <div className="mx-auto max-w-[1280px] px-4 pb-24 pt-5 sm:px-6 sm:pt-7 md:px-8 md:pb-12 md:pt-8">
             <Suspense fallback={<p className="py-10 text-center text-ink-soft">Carregando...</p>}>
               <Outlet />
