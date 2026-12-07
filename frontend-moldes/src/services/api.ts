@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { clearSession } from './session';
+import { clearAllDrafts } from '../utils/drafts';
 
 // Sem VITE_API_URL, usa o mesmo endereço pelo qual o site foi aberto (localhost, IP da rede etc.).
 export const API_URL: string =
@@ -44,6 +45,9 @@ export const logout = (reason?: LogoutReason) => {
     () => undefined,
   );
   clearSession();
+  // Saiu pelo botão: apaga os rascunhos. Saiu por inatividade ou sessão vencida:
+  // mantém, para a pessoa recuperar o que digitou ao entrar de novo.
+  if (!reason) clearAllDrafts();
   if (window.location.pathname === '/admin/login') return;
   window.location.href = reason ? `/admin/login?motivo=${reason}` : '/admin/login';
 };
