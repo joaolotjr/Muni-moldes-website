@@ -264,7 +264,7 @@ export function Home() {
                 ))}
               </div>
             ) : (
-              <ul className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 lg:gap-4">
+              <ul className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 lg:gap-4">
                 {collections.slice(0, 6).map((collection, index) => {
                   const count = countByCollection.get(collection.id) ?? 0;
                   const cover = collectionCover(collection, products);
