@@ -96,7 +96,7 @@ export function Home() {
       if (seen.has(p.id)) return false;
       seen.add(p.id);
       return true;
-    }).slice(0, 3);
+    }).slice(0, 4);
   }, [featuredProducts, products]);
 
   const handleQuickSearch = (e: FormEvent) => {
@@ -197,20 +197,18 @@ export function Home() {
           {/* Vitrine visual real logo na abertura (visível no mobile e no desktop) */}
           <div className="hero-cascade lg:col-span-5" style={{ ...cascade(280, 18), '--dur': '950ms' } as CSSProperties}>
             {showcaseProducts.length > 0 ? (
-              <div className="grid grid-cols-3 gap-2.5 lg:grid-cols-2 lg:gap-3.5">
-                {showcaseProducts.map((product, index) => {
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:gap-3.5">
+                {showcaseProducts.map((product) => {
                   const cover = productCover(product)!;
                   return (
                     <Link
                       key={product.id}
                       to={lp(`/molde/${product.slug}`)}
-                      className={`group relative overflow-hidden rounded-xl border border-cocoa-line bg-cocoa-soft ${
-                        index === 0 ? 'aspect-square lg:col-span-2 lg:aspect-[16/10]' : 'aspect-square lg:aspect-[4/3]'
-                      }`}
+                      className="group relative aspect-square overflow-hidden rounded-xl border border-cocoa-line bg-cocoa-soft"
                     >
                       <Photo
                         url={cover}
-                        sizes={index === 0 ? '(min-width: 1024px) 40vw, 33vw' : '(min-width: 1024px) 20vw, 33vw'}
+                        sizes="(min-width: 1024px) 22vw, 50vw"
                         alt={product.name}
                         loading="eager"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
