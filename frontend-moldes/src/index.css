@@ -18,10 +18,10 @@
   --color-surface-high: #e2d9cb;
   --color-ink: #1e1916; /* carvão quente */
   --color-ink-soft: #574b47;
-  --color-outline: #7c6e68;
+  --color-outline: #6e605a; /* 4,5:1 ou mais sobre os fundos claros (WCAG AA) */
   --color-line: #d6cbc0; /* divisória técnica 1px */
   --color-line-soft: #e7dfd5;
-  --color-whatsapp: #128c7e;
+  --color-whatsapp: #0f7d71; /* texto branco por cima com 5:1 (WCAG AA) */
 
   --font-sans: 'Manrope Variable', system-ui, sans-serif;
   --font-serif: 'Noto Serif Variable', Georgia, serif;
@@ -42,6 +42,21 @@ body {
   background-color: var(--color-surface);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Foco do teclado sempre visível (item 5.6). Fica na camada base: um
+   componente que tenha o próprio estilo de foco (focus:ring, outline-none)
+   continua valendo. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  /* Sobre o cacau escuro, o terracota some: usa o salmão claro. */
+  .bg-cocoa :focus-visible,
+  .bg-cocoa-soft :focus-visible {
+    outline-color: var(--color-primary-soft);
+  }
 }
 
 @layer components {
@@ -272,6 +287,17 @@ body {
   .hero-cascade,
   .quote-bar-enter,
   .clients-marquee-track {
+    animation: none !important;
+  }
+  /* Quem pediu menos movimento: sem transições (zoom das fotos no hover,
+     gaveta do menu) e sem rolagem suave. O efeito final continua, só sem animar. */
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-pulse {
     animation: none !important;
   }
 }

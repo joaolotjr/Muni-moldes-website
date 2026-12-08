@@ -106,7 +106,8 @@ export function ProductDetails() {
     setActiveIndex(index);
     const el = carouselRef.current;
     if (!el) return;
-    el.scrollTo({ left: index * el.clientWidth, behavior: 'smooth' });
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ left: index * el.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
   };
 
   if (loading) {
@@ -383,7 +384,7 @@ export function ProductDetails() {
                   value={displayQty}
                   onChange={(e) => setQuantityInput(e.target.value)}
                   onBlur={() => setQuantityInput(String(clampQuantity(Number(displayQty))))}
-                  className="h-11 w-16 border-x border-line bg-white text-center font-mono text-base font-semibold text-ink [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="h-11 w-16 border-x border-line bg-white text-center font-mono text-base font-semibold text-ink [appearance:textfield] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-inner-spin-button]:appearance-none"
                 />
                 <button
                   type="button"

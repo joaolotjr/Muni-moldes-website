@@ -202,6 +202,7 @@ export function CollectionForm() {
           <input
             ref={coverInput}
             type="file"
+            aria-label="Escolher a foto de capa"
             accept={ACCEPTED_IMAGES.join(',')}
             onChange={handleCover}
             className="sr-only"

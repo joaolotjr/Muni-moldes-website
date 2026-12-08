@@ -34,6 +34,7 @@ export const en: Messages = {
     hintClose: 'Close',
   },
   nav: {
+    skipToContent: 'Skip to content',
     home: 'Home',
     catalog: 'Catalog',
     about: 'About us',
@@ -65,7 +66,6 @@ export const en: Messages = {
   },
   quoteList: {
     label: 'Quote list',
-    labelWithCount: (n: number) => `Quote list: ${plural(n, 'model', 'models')}`,
     viewBar: 'View quote',
   },
   footer: {
@@ -129,6 +129,7 @@ export const en: Messages = {
   },
   badges: { new: 'New', bestseller: 'Best seller' },
   catalog: {
+    resultsTitle: 'Catalog molds',
     eyebrow: 'Catalog',
     title: 'Mold catalog',
     text: 'Pick the models and request a quote for the quantity you need.',
@@ -156,7 +157,7 @@ export const en: Messages = {
     inList: 'In your list',
     add: 'Add',
     addToList: 'Add to list',
-    addAria: (name: string) => `Add ${name} to the quote list`,
+    addAria: (name: string) => `Add to list: ${name}`,
     quoteOnlyAria: (name: string) => `Request a quote for ${name} only, on WhatsApp`,
     quoteOnlyTitle: 'Quote for this mold only, on WhatsApp',
     quoteOnly: 'Quote for this mold only',

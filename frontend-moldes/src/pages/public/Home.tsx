@@ -165,7 +165,7 @@ export function Home() {
                     onChange={(e) => setQuickSearch(e.target.value)}
                     placeholder={m.home.searchPlaceholder}
                     aria-label={m.catalog.searchLabel}
-                    className="h-12 w-full bg-transparent pl-10 pr-3 text-base text-surface placeholder:text-surface/45 focus:outline-none sm:text-sm"
+                    className="h-12 w-full bg-transparent pl-10 pr-3 text-base text-surface placeholder:text-surface/45 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-soft sm:text-sm"
                   />
                 </div>
                 <button

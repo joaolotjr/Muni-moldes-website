@@ -329,7 +329,7 @@ export function ProductForm() {
                       update({ slug: e.target.value });
                     }}
                     onBlur={() => update({ slug: slugify(form.slug) })}
-                    className="min-w-0 flex-1 border-none bg-transparent py-3 pr-4 text-base text-ink focus:outline-none"
+                    className="min-w-0 flex-1 border-none bg-transparent py-3 pr-4 text-base text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
                   />
                 </div>
                 {id && (
@@ -448,6 +448,7 @@ export function ProductForm() {
             <input
               ref={fileRef}
               type="file"
+              aria-label="Escolher fotos do molde"
               multiple
               accept={ACCEPTED_IMAGES.join(',')}
               onChange={handleFiles}

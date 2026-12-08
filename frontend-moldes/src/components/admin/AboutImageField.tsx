@@ -68,7 +68,7 @@ export function AboutImageField({ url, onChange }: Props) {
         Aparece ao lado do título. De preferência horizontal, com a fábrica, a bancada ou os moldes. Sem foto, o
         site mostra a logo.
       </p>
-      <input ref={input} type="file" accept={ACCEPTED_IMAGES.join(',')} onChange={upload} className="sr-only" tabIndex={-1} />
+      <input ref={input} type="file" accept={ACCEPTED_IMAGES.join(',')} onChange={upload} className="sr-only" tabIndex={-1} aria-label="Escolher a foto da página Sobre nós" />
       <div className="relative aspect-[16/9] max-w-xl overflow-hidden rounded-xl border border-line bg-surface">
         {url ? (
           <Photo url={url} sizes="320px" alt="Foto atual da página Sobre nós" className="h-full w-full object-cover" />

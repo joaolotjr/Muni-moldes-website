@@ -168,6 +168,9 @@ export function ProductsList() {
                   <div className="flex min-w-0 flex-grow items-center gap-3.5 md:pr-4">
                     <Link
                       to={`/admin/produtos/${product.id}`}
+                      // Mesmo destino do nome ao lado: fica fora do Tab e do leitor de tela.
+                      tabIndex={-1}
+                      aria-hidden="true"
                       className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line-soft bg-white ${
                         active ? '' : 'opacity-65 grayscale'
                       }`}
