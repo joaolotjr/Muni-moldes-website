@@ -24,7 +24,10 @@ function cookieOptions(): CookieOptions {
     process.env.COOKIE_SECURE !== undefined
       ? process.env.COOKIE_SECURE === 'true'
       : isProduction();
-  return { httpOnly: true, sameSite: 'strict', secure, path: '/auth/login' };
+  // Caminho "/": atrás do proxy a API fica em /api/auth/login, e um cookie
+  // preso a /auth/login nunca voltaria do navegador. Continua só para a API
+  // (HttpOnly), só deste site (SameSite=Strict) e vale poucos minutos.
+  return { httpOnly: true, sameSite: 'strict', secure, path: '/' };
 }
 
 export function setPendingCookie(
