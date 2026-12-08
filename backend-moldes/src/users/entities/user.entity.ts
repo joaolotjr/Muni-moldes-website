@@ -48,4 +48,12 @@ export class User {
   /** Último intervalo de 30 s aceito: o mesmo código não vale duas vezes. */
   @Column({ type: 'integer', nullable: true, select: false })
   totp_last_step: number | null;
+
+  /**
+   * Versão das sessões da conta: vai dentro do token. Sair ou trocar a senha
+   * soma 1, e todo token emitido antes deixa de valer na hora, em qualquer
+   * aparelho (item 1.3 do plano).
+   */
+  @Column({ type: 'integer', default: 0 })
+  session_version: number;
 }

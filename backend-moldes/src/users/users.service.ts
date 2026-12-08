@@ -20,7 +20,7 @@ const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 export type PublicUser = Omit<
   User,
-  'password_hash' | 'totp_secret' | 'totp_last_step'
+  'password_hash' | 'totp_secret' | 'totp_last_step' | 'session_version'
 > & {
   two_factor_enabled: boolean;
 };
@@ -30,6 +30,7 @@ export function toPublicUser(user: User): PublicUser {
   delete publicUser.password_hash;
   delete publicUser.totp_secret;
   delete publicUser.totp_last_step;
+  delete publicUser.session_version;
   return {
     ...(publicUser as PublicUser),
     two_factor_enabled: Boolean(user.totp_enabled_at),
@@ -166,6 +167,9 @@ export class UsersService implements OnApplicationBootstrap {
     if (dto.is_active !== undefined) user.is_active = dto.is_active;
     if (dto.password) {
       user.password_hash = await bcrypt.hash(dto.password, SALT_ROUNDS);
+      // Senha redefinida por um administrador: quem estava logado com a senha
+      // antiga cai na hora, em qualquer aparelho.
+      user.session_version = (user.session_version ?? 0) + 1;
     }
 
     return toPublicUser(await this.usersRepository.save(user));
@@ -179,17 +183,25 @@ export class UsersService implements OnApplicationBootstrap {
     await this.usersRepository.remove(user);
   }
 
+  /** Troca a própria senha e encerra as outras sessões. Devolve a versão nova. */
   async changeOwnPassword(
     id: string,
     currentPassword: string,
     newPassword: string,
-  ): Promise<void> {
+  ): Promise<number> {
     const user = await this.getOrFail(id);
     if (!(await bcrypt.compare(currentPassword, user.password_hash))) {
       throw new BadRequestException('A senha atual não confere.');
     }
     user.password_hash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    user.session_version = (user.session_version ?? 0) + 1;
     await this.usersRepository.save(user);
+    return user.session_version;
+  }
+
+  /** Encerra todas as sessões da conta (sair do painel). */
+  async endAllSessions(id: string): Promise<void> {
+    await this.usersRepository.increment({ id }, 'session_version', 1);
   }
 
   private async getOrFail(id: string): Promise<User> {

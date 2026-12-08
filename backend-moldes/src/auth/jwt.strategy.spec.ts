@@ -17,14 +17,47 @@ describe('JwtStrategy', () => {
       email: 'ana@b.com',
       permissions: ['news'],
       is_active: true,
+      session_version: 2,
     });
 
-    await expect(strategy.validate({ sub: 'user-1' })).resolves.toEqual({
+    await expect(strategy.validate({ sub: 'user-1', v: 2 })).resolves.toEqual({
       userId: 'user-1',
       name: 'Ana',
       email: 'ana@b.com',
       permissions: ['news'],
+      sessionVersion: 2,
     });
+  });
+
+  it('recusa token de antes de sair ou trocar a senha (versão antiga)', async () => {
+    usersService.findById.mockResolvedValue({
+      id: 'user-1',
+      is_active: true,
+      session_version: 3,
+    });
+
+    await expect(strategy.validate({ sub: 'user-1', v: 2 })).rejects.toThrow(
+      UnauthorizedException,
+    );
+  });
+
+  it('token de antes desta mudança (sem versão) vale enquanto a conta está na versão 0', async () => {
+    usersService.findById.mockResolvedValue({
+      id: 'user-1',
+      is_active: true,
+      session_version: 0,
+      permissions: [],
+    });
+    await expect(strategy.validate({ sub: 'user-1' })).resolves.toBeDefined();
+
+    usersService.findById.mockResolvedValue({
+      id: 'user-1',
+      is_active: true,
+      session_version: 1,
+    });
+    await expect(strategy.validate({ sub: 'user-1' })).rejects.toThrow(
+      UnauthorizedException,
+    );
   });
 
   it('recusa o token do login pendente (2FA) como sessão', async () => {

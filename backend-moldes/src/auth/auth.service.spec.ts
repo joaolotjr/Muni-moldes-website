@@ -79,7 +79,7 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
-    it('assina o token só com o id; o token não vai no corpo da resposta', () => {
+    it('assina o token com o id e a versão da sessão; o token não vai no corpo da resposta', () => {
       const result = service.login({
         id: 'user-1',
         name: 'Ana',
@@ -87,7 +87,7 @@ describe('AuthService', () => {
         permissions: ['news'],
       });
 
-      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'user-1' });
+      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'user-1', v: 0 });
       expect(result).toEqual({
         token: 'token-assinado',
         tokenMinutes: 6,
@@ -126,9 +126,11 @@ describe('AuthService', () => {
         name: 'Ana',
         email: 'ana@b.com',
         permissions: ['users'],
+        sessionVersion: 3,
       });
 
-      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'user-1' });
+      // Mantém a versão: renovar não derruba nem ressuscita sessão.
+      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'user-1', v: 3 });
       expect(result.body.user).toEqual({
         id: 'user-1',
         name: 'Ana',

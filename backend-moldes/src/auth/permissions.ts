@@ -17,4 +17,6 @@ export interface AuthUser {
   name: string;
   email: string;
   permissions: Permission[];
+  /** Versão das sessões da conta (ver User.session_version). */
+  sessionVersion?: number;
 }

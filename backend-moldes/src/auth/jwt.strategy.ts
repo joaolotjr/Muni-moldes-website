@@ -25,6 +25,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   async validate(payload: {
     sub: string;
     purpose?: string;
+    v?: number;
   }): Promise<AuthUser> {
     // Token do login pendente (2FA) nunca vale como sessão.
     if (payload.purpose) throw new UnauthorizedException('Sessão inválida.');
@@ -32,11 +33,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!user || !user.is_active) {
       throw new UnauthorizedException('Sessão encerrada.');
     }
+    // Saiu ou trocou a senha depois que este token foi emitido. Tokens de
+    // antes desta mudança não têm `v`: valem como versão 0.
+    if ((payload.v ?? 0) !== (user.session_version ?? 0)) {
+      throw new UnauthorizedException('Sessão encerrada.');
+    }
     return {
       userId: user.id,
       name: user.name,
       email: user.email,
       permissions: user.permissions,
+      sessionVersion: user.session_version ?? 0,
     };
   }
 }
