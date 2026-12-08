@@ -1,0 +1,87 @@
+# Ambiente de TESTE no Pi, publicado em https://munimoldes.katzlot.com pelo
+# Cloudflare Tunnel. Separado do desenvolvimento: banco, fotos e portas próprios.
+#
+#   cd deploy/teste
+#   docker compose up -d --build     # sobe (ou atualiza) tudo
+#   docker compose ps                # todos devem ficar "healthy"
+#   docker compose logs -f api       # registros da API
+#
+# Segredos em deploy/teste/.env (fora do git); modelo em .env.example.
+# Passo a passo em deploy/teste/README.md.
+name: muni-teste
+
+services:
+  db:
+    image: postgres:15.20-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: muni_teste
+      POSTGRES_USER: muni
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+    volumes:
+      - ./dados/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U muni -d muni_teste"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ../../backend-moldes
+    image: muni-api:teste
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "3333"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: muni
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: muni_teste
+      DB_MIGRATIONS_RUN: "true"
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?defina TOTP_ENCRYPTION_KEY no .env}
+      SITE_URL: ${SITE_URL:?defina SITE_URL no .env}
+      CORS_ORIGINS: ${SITE_URL}
+      # Um proxy na frente (o Caddy), que repassa o IP real vindo da Cloudflare.
+      TRUST_PROXY: "1"
+      SESSION_IDLE_MINUTES: "15"
+      LOG_LEVEL: info
+      # Sem chave: as traduções novas ficam pendentes (não gasta a cota da DeepL).
+      DEEPL_API_KEY: ${DEEPL_API_KEY:-}
+      DEEPL_GLOSSARY_ID: ${DEEPL_GLOSSARY_ID:-}
+      # Fotos numa pasta própria do teste (S3_BUCKET vazio = pasta local).
+      S3_BUCKET: ""
+    volumes:
+      - ./dados/uploads:/app/uploads
+
+  web:
+    build:
+      context: ../../frontend-moldes
+      args:
+        VITE_API_URL: /api
+    image: muni-site:teste
+    restart: always
+
+  proxy:
+    image: caddy:2.11.9
+    restart: always
+    depends_on: [api, web]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:8090:80"
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    restart: always
+    depends_on: [proxy]
+    user: "${UID_GID:-1000:1000}"
+    environment:
+      HOME: /cf
+    command: tunnel --no-autoupdate --config /cf/.cloudflared/config.yml run
+    volumes:
+      - ./cloudflared:/cf/.cloudflared

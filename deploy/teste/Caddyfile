@@ -1,0 +1,35 @@
+# Proxy do ambiente de teste (munimoldes.katzlot.com).
+# Recebe tudo do túnel da Cloudflare (o serviço "tunnel") e reparte:
+#   /api/*                   -> API (o prefixo /api é removido)
+#   /sitemap.xml, /robots.txt -> respondidos aqui: o teste não deve ir ao Google
+#   o resto                  -> site
+# Não publica porta na internet: só o túnel fala com ele. A porta 8090 abre
+# apenas no próprio Pi (127.0.0.1), para conferir sem passar pela Cloudflare.
+{
+	admin off
+}
+
+:80 {
+	# Ambiente de teste: nenhum buscador deve guardar estas páginas, senão o
+	# site definitivo pareceria uma cópia.
+	header X-Robots-Tag "noindex, nofollow"
+
+	handle /robots.txt {
+		respond "User-agent: *
+Disallow: /
+" 200
+	}
+
+	handle_path /api/* {
+		# A Cloudflare informa o IP de quem acessa em CF-Connecting-IP (que o
+		# visitante não consegue falsificar). A API usa esse IP para o limite
+		# de tentativas de login (TRUST_PROXY=1).
+		reverse_proxy api:3333 {
+			header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+		}
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}

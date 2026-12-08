@@ -1,0 +1,4 @@
+# Segredos e dados do ambiente de teste: nunca vão para o git.
+.env
+cloudflared/
+dados/
