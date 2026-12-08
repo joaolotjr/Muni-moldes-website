@@ -228,7 +228,7 @@ describe('AuthController', () => {
       expect(cookieNamed('mm_session')).toBeUndefined();
       expect(cookieNamed('mm_2fa')?.[2]).toMatchObject({
         httpOnly: true,
-        path: '/auth/login',
+        path: '/',
         maxAge: 5 * 60_000,
       });
       expect(authService.login).not.toHaveBeenCalled();
@@ -259,7 +259,7 @@ describe('AuthController', () => {
       expect(cookieNamed('mm_session')).toBeDefined();
       expect(res.clearCookie).toHaveBeenCalledWith(
         'mm_2fa',
-        expect.objectContaining({ path: '/auth/login' }),
+        expect.objectContaining({ path: '/' }),
       );
     });
 
