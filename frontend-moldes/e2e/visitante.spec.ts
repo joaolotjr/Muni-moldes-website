@@ -48,6 +48,9 @@ test.describe('visitante', () => {
     await page.getByRole('button', { name: 'Ampliar foto' }).first().click();
     const dialog = page.getByRole('dialog', { name: heart.name });
     await expect(dialog.getByText('01 / 03')).toBeVisible();
+    // A foto ocupa a largura da tela no celular (descontada a margem).
+    const box = await dialog.getByRole('img', { name: heart.name }).boundingBox();
+    expect(box!.width).toBeGreaterThan(page.viewportSize()!.width * 0.85);
     // Todas as fotos da tela cheia já carregadas ao abrir.
     await expect
       .poll(() => dialog.locator('img').evaluateAll((imgs) => imgs.every((i) => (i as HTMLImageElement).complete)))
