@@ -13,7 +13,7 @@ setup('login do administrador e dados de exemplo', async ({ page }) => {
 
   const collection = await apiJson<{ id: string }>(api, 'post', '/collections', { ...SEED.collection, is_active: true });
 
-  for (const item of SEED.products) {
+  for (const [n, item] of SEED.products.entries()) {
     const product = await apiJson<{ id: string }>(api, 'post', '/products', {
       ...item,
       description: `Molde de teste ${item.code}.`,
@@ -25,6 +25,11 @@ setup('login do administrador e dados de exemplo', async ({ page }) => {
       multipart: { file: PHOTO, isCover: 'true' },
     });
     expect(upload.ok(), await upload.text()).toBe(true);
+    // O primeiro molde ganha mais duas fotos, para testar a galeria.
+    for (let extra = 0; n === 0 && extra < 2; extra++) {
+      const more = await api.post(`${API_URL}/products/${product.id}/images`, { multipart: { file: PHOTO } });
+      expect(more.ok(), await more.text()).toBe(true);
+    }
   }
 
   await page.context().storageState({ path: ADMIN_STATE });

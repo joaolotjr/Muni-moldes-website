@@ -106,8 +106,11 @@ export function ProductDetails() {
     setActiveIndex(index);
     const el = carouselRef.current;
     if (!el) return;
+    // Com a tela cheia aberta, a galeria por trás pula direto: a rolagem suave
+    // passaria pelas fotos do meio (trocando a foto da tela cheia no caminho)
+    // e redesenharia a página escondida a cada quadro.
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    el.scrollTo({ left: index * el.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+    el.scrollTo({ left: index * el.clientWidth, behavior: reduce || lightboxOpen ? 'auto' : 'smooth' });
   };
 
   if (loading) {
@@ -538,7 +541,7 @@ export function ProductDetails() {
       {/* Lightbox tela cheia */}
       {lightboxOpen && currentImage && (
         <div
-          className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-cocoa/95 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-cocoa/95 p-4"
           role="dialog"
           aria-modal="true"
           aria-label={product.name}
@@ -551,16 +554,29 @@ export function ProductDetails() {
           >
             <X className="h-5 w-5" />
           </button>
-          <img
-            src={`${API_URL}${currentImage}`}
-            alt={product.name}
-            className="max-h-[82vh] max-w-full rounded-lg object-contain"
-          />
+          {/* Todas as fotos ficam carregadas e empilhadas; trocar só mostra outra.
+              Mesmo tamanho da galeria no celular, então já vêm do cache. */}
+          <div className="grid max-h-[82vh] max-w-full place-items-center">
+            {images.map((img, index) => (
+              <Photo
+                key={img.id}
+                url={img.image_url}
+                sizes="(min-width: 1024px) 90vw, 100vw"
+                alt={index === activeIndex ? product.name : ''}
+                aria-hidden={index !== activeIndex}
+                loading="eager"
+                className={`col-start-1 row-start-1 max-h-[82vh] max-w-full rounded-lg object-contain ${
+                  index === activeIndex ? '' : 'invisible'
+                }`}
+              />
+            ))}
+          </div>
           {images.length > 1 && (
             <div className="mt-4 flex items-center gap-4">
               <button
                 type="button"
                 onClick={() => scrollToImage((activeIndex - 1 + images.length) % images.length)}
+                aria-label={m.product.viewPhoto(((activeIndex - 1 + images.length) % images.length) + 1)}
                 className="flex h-10 w-10 items-center justify-center rounded-lg border border-cocoa-line bg-cocoa-soft text-surface"
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -571,6 +587,7 @@ export function ProductDetails() {
               <button
                 type="button"
                 onClick={() => scrollToImage((activeIndex + 1) % images.length)}
+                aria-label={m.product.viewPhoto(((activeIndex + 1) % images.length) + 1)}
                 className="flex h-10 w-10 items-center justify-center rounded-lg border border-cocoa-line bg-cocoa-soft text-surface"
               >
                 <ChevronRight className="h-5 w-5" />
