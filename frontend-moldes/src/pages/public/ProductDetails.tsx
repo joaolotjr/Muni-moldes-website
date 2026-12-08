@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -38,6 +38,9 @@ export function ProductDetails() {
   const [loading, setLoading] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  // Última troca na tela cheia: de qual foto saiu e para que lado foi.
+  const [slide, setSlide] = useState<{ from: number; dir: 1 | -1 } | null>(null);
+  const swipeStart = useRef<number | null>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
 
   const { add, has, items, count } = useQuote();
@@ -111,6 +114,14 @@ export function ProductDetails() {
     // e redesenharia a página escondida a cada quadro.
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     el.scrollTo({ left: index * el.clientWidth, behavior: reduce || lightboxOpen ? 'auto' : 'smooth' });
+  };
+
+  /** Anda uma foto na tela cheia (dir 1 = próxima, -1 = anterior), dando a volta. */
+  const stepPhoto = (dir: 1 | -1) => {
+    const total = product?.images?.length ?? 0;
+    if (total < 2) return;
+    setSlide({ from: activeIndex, dir });
+    scrollToImage((activeIndex + dir + total) % total);
   };
 
   if (loading) {
@@ -233,6 +244,7 @@ export function ProductDetails() {
                       type="button"
                       onClick={() => {
                         setActiveIndex(index);
+                        setSlide(null);
                         setLightboxOpen(true);
                       }}
                       aria-label={m.product.zoomOpen}
@@ -556,26 +568,44 @@ export function ProductDetails() {
           </button>
           {/* Todas as fotos ficam carregadas e empilhadas; trocar só mostra outra.
               Mesmo tamanho da galeria no celular, então já vêm do cache. */}
-          <div className="grid max-h-[82vh] max-w-full place-items-center">
-            {images.map((img, index) => (
-              <Photo
-                key={img.id}
-                url={img.image_url}
-                sizes="(min-width: 1024px) 90vw, 100vw"
-                alt={index === activeIndex ? product.name : ''}
-                aria-hidden={index !== activeIndex}
-                loading="eager"
-                className={`col-start-1 row-start-1 max-h-[82vh] max-w-full rounded-lg object-contain ${
-                  index === activeIndex ? '' : 'invisible'
-                }`}
-              />
-            ))}
+          <div
+            className="grid w-full max-w-5xl touch-pan-y place-items-center overflow-hidden"
+            style={{ '--from': `${(slide?.dir ?? 1) * 40}px` } as CSSProperties}
+            onTouchStart={(e) => {
+              swipeStart.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              if (swipeStart.current === null) return;
+              const dx = e.changedTouches[0].clientX - swipeStart.current;
+              swipeStart.current = null;
+              if (Math.abs(dx) > 40) stepPhoto(dx < 0 ? 1 : -1);
+            }}
+          >
+            {images.map((img, index) => {
+              const shown = index === activeIndex;
+              const leaving = !shown && slide?.from === index;
+              return (
+                <Photo
+                  // Mesma <img> sempre (nada recarrega); a animação começa quando a classe muda.
+                  key={img.id}
+                  url={img.image_url}
+                  sizes="(min-width: 1024px) 90vw, 100vw"
+                  alt={shown ? product.name : ''}
+                  aria-hidden={!shown}
+                  loading="eager"
+                  draggable={false}
+                  className={`col-start-1 row-start-1 h-auto max-h-[78vh] w-full select-none rounded-lg object-contain ${
+                    shown ? (slide ? 'photo-in' : '') : leaving ? 'photo-out pointer-events-none' : 'invisible'
+                  }`}
+                />
+              );
+            })}
           </div>
           {images.length > 1 && (
             <div className="mt-4 flex items-center gap-4">
               <button
                 type="button"
-                onClick={() => scrollToImage((activeIndex - 1 + images.length) % images.length)}
+                onClick={() => stepPhoto(-1)}
                 aria-label={m.product.viewPhoto(((activeIndex - 1 + images.length) % images.length) + 1)}
                 className="flex h-10 w-10 items-center justify-center rounded-lg border border-cocoa-line bg-cocoa-soft text-surface"
               >
@@ -586,7 +616,7 @@ export function ProductDetails() {
               </span>
               <button
                 type="button"
-                onClick={() => scrollToImage((activeIndex + 1) % images.length)}
+                onClick={() => stepPhoto(1)}
                 aria-label={m.product.viewPhoto(((activeIndex + 1) % images.length) + 1)}
                 className="flex h-10 w-10 items-center justify-center rounded-lg border border-cocoa-line bg-cocoa-soft text-surface"
               >
