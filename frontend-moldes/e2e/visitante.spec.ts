@@ -43,6 +43,34 @@ test.describe('visitante', () => {
     expect(message).toContain(`/molde/${heart.slug}`);
   });
 
+  test('tela cheia: fotos já carregadas e troca sem passar pelas do meio', async ({ page }) => {
+    await page.goto(`/molde/${heart.slug}`);
+    await page.getByRole('button', { name: 'Ampliar foto' }).first().click();
+    const dialog = page.getByRole('dialog', { name: heart.name });
+    await expect(dialog.getByText('01 / 03')).toBeVisible();
+    // Todas as fotos da tela cheia já carregadas ao abrir.
+    await expect
+      .poll(() => dialog.locator('img').evaluateAll((imgs) => imgs.every((i) => (i as HTMLImageElement).complete)))
+      .toBe(true);
+
+    const seen: string[] = [];
+    await page.exposeFunction('noteCounter', (t: string) => seen.push(t));
+    await dialog.evaluate((el) => {
+      const counter = [...el.querySelectorAll('span')].find((s) => /\d+ \/ \d+/.test(s.textContent ?? ''))!;
+      new MutationObserver(() => (window as unknown as { noteCounter: (t: string) => void }).noteCounter(counter.textContent ?? '')).observe(
+        counter,
+        { childList: true, characterData: true, subtree: true },
+      );
+    });
+
+    // Da 1ª para a 3ª (voltando): não pode mostrar a 2ª no caminho.
+    await dialog.getByRole('button', { name: 'Ver foto 3' }).click();
+    await expect(dialog.getByText('03 / 03')).toBeVisible();
+    await page.waitForTimeout(800);
+    expect(seen.every((t) => t.includes('03 / 03'))).toBe(true);
+    await expect(dialog.getByRole('img', { name: heart.name })).toHaveCount(1);
+  });
+
   test('lista de orçamento com dois moldes vira uma mensagem só', async ({ page }) => {
     const opened = await captureWindowOpen(page);
 
