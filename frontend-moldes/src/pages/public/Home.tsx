@@ -76,15 +76,22 @@ export function Home() {
   }, []);
 
   const countByCollection = useMemo(() => countByCollectionId(products), [products]);
-  const featuredProducts = useMemo(() => products.filter((p) => p.is_featured).slice(0, 6), [products]);
-  const latestProducts = useMemo(
-    () =>
-      [...products]
-        .filter((p) => !p.is_featured)
-        .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
-        .slice(0, 6),
-    [products],
-  );
+  const featuredProducts = useMemo(() => {
+    const marked = products.filter((p) => p.is_featured);
+    if (marked.length === 0) return [];
+    const filled =
+      marked.length < 4
+        ? [...marked, ...products.filter((p) => !p.is_featured).slice(0, 4 - marked.length)]
+        : marked;
+    return filled.slice(0, 4);
+  }, [products]);
+  const latestProducts = useMemo(() => {
+    const featuredIds = new Set(featuredProducts.map((p) => p.id));
+    return [...products]
+      .filter((p) => !featuredIds.has(p.id))
+      .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
+      .slice(0, 6);
+  }, [products, featuredProducts]);
 
   // Fotos reais dos moldes para dar presença visual imediata no Hero (mobile e desktop).
   const showcaseProducts = useMemo(() => {
@@ -330,7 +337,7 @@ export function Home() {
                       <ChevronRight className="h-4 w-4" />
                     </Link>
                   </div>
-                  <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:gap-5 lg:grid-cols-3">
+                  <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:gap-5 lg:grid-cols-4">
                     {featuredProducts.map((product) => (
                       <ProductCard key={product.id} product={product} />
                     ))}
