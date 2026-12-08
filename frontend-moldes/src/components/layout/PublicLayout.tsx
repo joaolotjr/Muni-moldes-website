@@ -158,7 +158,7 @@ export function PublicLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface font-sans text-ink selection:bg-primary-soft/50 selection:text-primary-dark">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-surface font-sans text-ink selection:bg-primary-soft/50 selection:text-primary-dark">
       <SkipLink label={m.nav.skipToContent} />
       <LangHint />
 
@@ -324,7 +324,7 @@ export function PublicLayout() {
         </div>
       )}
 
-      <main id="conteudo" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
+      <main id="conteudo" tabIndex={-1} className="flex min-w-0 flex-1 flex-col focus:outline-none">
         {/* A chave recria a página ao trocar de língua, para buscar o conteúdo traduzido. */}
         {/* Página ainda carregando (cada página é um arquivo separado): espaço
             vazio, para o rodapé não subir e descer. */}
