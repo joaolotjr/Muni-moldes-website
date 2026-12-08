@@ -23,6 +23,7 @@ describe('UsersService', () => {
       Promise.resolve(Array.isArray(user) ? user : { id: 'user-1', ...user }),
     ),
     remove: jest.fn(),
+    increment: jest.fn(),
   };
 
   const stored = (overrides: Partial<User> = {}): User => ({
@@ -33,6 +34,7 @@ describe('UsersService', () => {
     permissions: ['products', 'users'],
     is_active: true,
     created_at: new Date('2026-01-01T00:00:00Z'),
+    session_version: 0,
     ...overrides,
   });
 
@@ -159,6 +161,24 @@ describe('UsersService', () => {
           repository.save.mock.calls[0][0].password_hash,
         ),
       ).resolves.toBe(true);
+      // Quem estava logado com a senha antiga cai.
+      expect(repository.save.mock.calls[0][0].session_version).toBe(1);
+    });
+
+    it('não mexe nas sessões quando a senha não muda', async () => {
+      repository.findOne.mockResolvedValue(stored({ id: 'user-2' }));
+
+      await service.update('user-2', { name: 'Bia' }, 'user-1');
+
+      expect(repository.save.mock.calls[0][0].session_version).toBe(0);
+    });
+
+    it('não devolve a versão da sessão', async () => {
+      repository.findOne.mockResolvedValue(stored({ id: 'user-2' }));
+
+      const user = await service.update('user-2', { name: 'Bia' }, 'user-1');
+
+      expect(user).not.toHaveProperty('session_version');
     });
 
     it('não deixa desativar a própria conta', async () => {
@@ -220,7 +240,10 @@ describe('UsersService', () => {
         stored({ password_hash: await bcrypt.hash('atual1234', 4) }),
       );
 
-      await service.changeOwnPassword('user-1', 'atual1234', 'novasenha1');
+      await expect(
+        service.changeOwnPassword('user-1', 'atual1234', 'novasenha1'),
+      ).resolves.toBe(1);
+      expect(repository.save.mock.calls[0][0].session_version).toBe(1);
 
       await expect(
         bcrypt.compare(
@@ -308,6 +331,18 @@ describe('UsersService', () => {
         id: 'user-1',
         permissions: [...PERMISSIONS],
       });
+    });
+  });
+
+  describe('endAllSessions', () => {
+    it('soma 1 na versão das sessões da conta', async () => {
+      await service.endAllSessions('user-1');
+
+      expect(repository.increment).toHaveBeenCalledWith(
+        { id: 'user-1' },
+        'session_version',
+        1,
+      );
     });
   });
 });

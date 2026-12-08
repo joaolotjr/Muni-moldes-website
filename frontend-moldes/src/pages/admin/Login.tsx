@@ -17,6 +17,7 @@ const FEW_RECOVERY_CODES = 3;
 const logoutNotices: Record<string, string> = {
   inatividade: 'Sua sessão foi encerrada por inatividade. Entre novamente para continuar.',
   expirada: 'Sua sessão expirou. Entre novamente para continuar.',
+  saiu: 'Você saiu do painel em todos os aparelhos.',
 };
 
 const inputClass =

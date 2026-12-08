@@ -41,7 +41,9 @@ export type LogoutReason = 'inatividade' | 'expirada';
 export const logout = (reason?: LogoutReason) => {
   // Pede à API para apagar o cookie. keepalive deixa o pedido terminar mesmo
   // com a página mudando; se falhar, o cookie vence sozinho em poucos minutos.
-  void fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include', keepalive: true }).catch(
+  // Pelo botão "Sair" (sem motivo), a API encerra a sessão em todos os aparelhos.
+  const everywhere = reason ? '' : '?todos=1';
+  void fetch(`${API_URL}/auth/logout${everywhere}`, { method: 'POST', credentials: 'include', keepalive: true }).catch(
     () => undefined,
   );
   clearSession();
@@ -49,5 +51,5 @@ export const logout = (reason?: LogoutReason) => {
   // mantém, para a pessoa recuperar o que digitou ao entrar de novo.
   if (!reason) clearAllDrafts();
   if (window.location.pathname === '/admin/login') return;
-  window.location.href = reason ? `/admin/login?motivo=${reason}` : '/admin/login';
+  window.location.href = `/admin/login?motivo=${reason ?? 'saiu'}`;
 };

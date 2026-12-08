@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN, ADMIN_STATE } from './env';
+import { ADMIN, ADMIN_STATE, API_URL } from './env';
 import { login } from './helpers';
 
 /**
@@ -39,4 +39,27 @@ test.describe('login reaproveitado', () => {
     await page.goto('/admin');
     await expect(page.getByRole('heading', { name: /Olá/ })).toBeVisible();
   });
+});
+
+// Por último neste arquivo: sair pelo botão derruba também o login salvo pelo setup.
+test('"Sair" encerra a sessão em todos os aparelhos', async ({ browser }) => {
+  const celular = await browser.newPage();
+  const computador = await browser.newPage();
+  await login(celular, ADMIN.email, ADMIN.password);
+  await login(computador, ADMIN.email, ADMIN.password);
+
+  // Sai pelo botão no celular (o menu lateral fica na gaveta).
+  await celular.getByRole('button', { name: 'Abrir menu' }).click();
+  await celular.getByRole('button', { name: /^Sair/ }).click();
+  await expect(celular).toHaveURL(/\/admin\/login\?motivo=saiu/);
+  await expect(celular.getByText('Você saiu do painel em todos os aparelhos.')).toBeVisible();
+
+  // No computador, o token antigo já não vale: a API recusa, e a próxima tela
+  // que pede login volta para a entrada.
+  expect((await computador.request.get(`${API_URL}/auth/me`)).status()).toBe(401);
+  await computador.goto('/admin/usuarios');
+  await expect(computador).toHaveURL(/\/admin\/login\?motivo=expirada/);
+
+  await celular.close();
+  await computador.close();
 });

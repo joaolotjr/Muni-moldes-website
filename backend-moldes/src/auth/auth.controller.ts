@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Query,
   Put,
   Req,
   Res,
@@ -224,6 +225,7 @@ export class AuthController {
       id: string;
       name: string;
       email: string;
+      session_version?: number;
       permissions: AuthUser['permissions'];
     },
     req: Request,
@@ -288,9 +290,16 @@ export class AuthController {
     @CurrentUser() user: AuthUser | undefined,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
+    @Query('todos') everywhere?: string,
   ) {
     clearSessionCookie(res);
     if (user) {
+      // Botão "Sair" (?todos=1): encerra a sessão em todos os aparelhos, e uma
+      // cópia do token deixa de valer. A saída por inatividade só apaga o
+      // cookie deste navegador, para não derrubar o celular de quem esqueceu
+      // uma aba aberta no computador.
+      if (everywhere === '1')
+        await this.usersService.endAllSessions(user.userId);
       await this.audit.record({
         action: 'logout',
         area: 'auth',
@@ -321,11 +330,16 @@ export class AuthController {
   async changePassword(
     @CurrentUser() user: AuthUser,
     @Body() dto: ChangePasswordDto,
+    @Res({ passthrough: true }) res: Response,
   ) {
-    await this.usersService.changeOwnPassword(
+    const sessionVersion = await this.usersService.changeOwnPassword(
       user.userId,
       dto.current_password,
       dto.new_password,
     );
+    // A troca encerra as sessões nos outros aparelhos; esta continua com um
+    // cookie novo, já com a versão nova.
+    const session = this.authService.refresh({ ...user, sessionVersion });
+    setSessionCookie(res, session.token, session.tokenMinutes);
   }
 }

@@ -17,7 +17,11 @@ describe('AuthController', () => {
     login: jest.fn(),
     refresh: jest.fn(),
   };
-  const usersService = { changeOwnPassword: jest.fn(), findById: jest.fn() };
+  const usersService = {
+    changeOwnPassword: jest.fn().mockResolvedValue(4),
+    findById: jest.fn(),
+    endAllSessions: jest.fn(),
+  };
   const twoFactor = {
     needsCode: jest.fn().mockReturnValue(false),
     needsSetup: jest.fn().mockReturnValue(false),
@@ -141,8 +145,10 @@ describe('AuthController', () => {
   });
 
   describe('logout', () => {
-    it('apaga o cookie e registra a saída', async () => {
-      await controller.logout(current, req, response);
+    it('botão Sair: apaga o cookie, encerra as sessões em todos os aparelhos e registra', async () => {
+      await controller.logout(current, req, response, '1');
+
+      expect(usersService.endAllSessions).toHaveBeenCalledWith('user-1');
 
       expect(res.clearCookie).toHaveBeenCalledWith(
         'mm_session',
@@ -153,10 +159,18 @@ describe('AuthController', () => {
       );
     });
 
-    it('apaga o cookie mesmo com a sessão já vencida', async () => {
-      await controller.logout(undefined, req, response);
+    it('saída por inatividade: só apaga o cookie deste navegador', async () => {
+      await controller.logout(current, req, response);
 
       expect(res.clearCookie).toHaveBeenCalled();
+      expect(usersService.endAllSessions).not.toHaveBeenCalled();
+    });
+
+    it('apaga o cookie mesmo com a sessão já vencida', async () => {
+      await controller.logout(undefined, req, response, '1');
+
+      expect(res.clearCookie).toHaveBeenCalled();
+      expect(usersService.endAllSessions).not.toHaveBeenCalled();
       expect(audit.record).not.toHaveBeenCalled();
     });
   });
@@ -187,11 +201,24 @@ describe('AuthController', () => {
     });
   });
 
-  it('changePassword troca a senha de quem está logado', async () => {
-    await controller.changePassword(current, {
-      current_password: 'atual1234',
-      new_password: 'novasenha1',
+  it('changePassword troca a senha e mantém esta sessão com um cookie novo', async () => {
+    authService.refresh.mockReturnValue(session);
+    await controller.changePassword(
+      current,
+      { current_password: 'atual1234', new_password: 'novasenha1' },
+      response,
+    );
+
+    // As outras sessões caem (versão nova); esta recebe um token já com ela.
+    expect(authService.refresh).toHaveBeenCalledWith({
+      ...current,
+      sessionVersion: 4,
     });
+    expect(res.cookie).toHaveBeenCalledWith(
+      'mm_session',
+      session.token,
+      expect.objectContaining({ httpOnly: true }),
+    );
 
     expect(usersService.changeOwnPassword).toHaveBeenCalledWith(
       'user-1',

@@ -12,6 +12,7 @@ interface SessionUser {
   name: string;
   email: string;
   permissions: Permission[];
+  session_version?: number;
 }
 
 @Injectable()
@@ -41,14 +42,23 @@ export class AuthService {
 
   // Emite um token novo para quem continua usando o painel.
   refresh(user: AuthUser) {
-    return this.session({ ...user, id: user.userId });
+    return this.session({
+      ...user,
+      id: user.userId,
+      session_version: user.sessionVersion,
+    });
   }
 
   private session(user: SessionUser) {
     const idleMinutes = sessionIdleMinutes(this.configService);
     return {
       // Vai para o cookie de sessão; nunca é devolvido no corpo da resposta.
-      token: this.jwtService.sign({ sub: user.id }),
+      // `v`: versão das sessões da conta. Sair ou trocar a senha muda a
+      // versão e derruba este token (ver jwt.strategy.ts).
+      token: this.jwtService.sign({
+        sub: user.id,
+        v: user.session_version ?? 0,
+      }),
       // O token dura um minuto a mais que o prazo de inatividade (ver auth.module).
       tokenMinutes: idleMinutes + 1,
       body: {
