@@ -40,9 +40,9 @@ export function ProductCard({ product, view = 'grid' }: ProductCardProps) {
   };
 
   const actionControls = (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center gap-1.5">
       {quoteItem ? (
-        <div className="flex h-10 flex-1 items-center justify-between overflow-hidden rounded-lg border border-secondary/40 bg-secondary-soft/75 text-secondary-dark">
+        <div className="flex h-10 min-w-0 flex-1 items-center justify-between overflow-hidden rounded-lg border border-secondary/40 bg-secondary-soft/75 text-secondary-dark">
           <button
             type="button"
             onClick={handleDecrease}
@@ -72,7 +72,7 @@ export function ProductCard({ product, view = 'grid' }: ProductCardProps) {
           type="button"
           onClick={() => add(product)}
           aria-label={m.product.addAria(product.name)}
-          className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-primary bg-white px-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary transition-colors hover:bg-primary hover:text-white active:scale-[0.98] sm:text-xs"
+          className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-primary bg-white px-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary transition-colors hover:bg-primary hover:text-white active:scale-[0.98] sm:text-xs"
         >
           <Plus className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate sm:hidden">{m.product.add}</span>
@@ -149,7 +149,7 @@ export function ProductCard({ product, view = 'grid' }: ProductCardProps) {
 
   /* ---- Modo Grade Editorial ---- */
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white transition-colors hover:border-primary/65">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-white transition-colors hover:border-primary/65">
       <Link
         to={lp(`/molde/${product.slug}`)}
         className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"

@@ -112,9 +112,9 @@ export function ProductDetails() {
 
   if (loading) {
     return (
-      <div className="container-page grid flex-1 gap-6 py-6 lg:grid-cols-12 lg:gap-14 lg:py-12">
-        <div className="aspect-square animate-pulse rounded-xl border border-line bg-white lg:col-span-7" />
-        <div className="space-y-4 lg:col-span-5">
+      <div className="container-page grid min-w-0 flex-1 gap-6 py-6 lg:grid-cols-12 lg:gap-14 lg:py-12">
+        <div className="aspect-square min-w-0 animate-pulse rounded-xl border border-line bg-white lg:col-span-7" />
+        <div className="min-w-0 space-y-4 lg:col-span-5">
           <div className="h-4 w-32 animate-pulse rounded bg-surface-high" />
           <div className="h-10 w-3/4 animate-pulse rounded bg-surface-high" />
           <div className="h-32 animate-pulse rounded-xl bg-surface-mid" />
@@ -172,7 +172,7 @@ export function ProductDetails() {
   const origin = window.location.origin;
 
   return (
-    <div className="container-page flex-1 pb-24 pt-4 sm:pb-20 sm:pt-8 lg:pt-12">
+    <div className="container-page min-w-0 flex-1 pb-24 pt-4 sm:pb-20 sm:pt-8 lg:pt-12">
       <JsonLd
         data={productLd({
           origin,
@@ -192,7 +192,7 @@ export function ProductDetails() {
 
       {/* Breadcrumb técnico */}
       <nav
-        className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-outline lg:mb-8"
+        className="mb-4 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-outline lg:mb-8"
         aria-label={m.product.breadcrumb}
       >
         <Link to={lp('/catalogo')} className="hover:text-primary">{m.nav.catalog}</Link>
@@ -205,12 +205,12 @@ export function ProductDetails() {
           </>
         )}
         <span>/</span>
-        <span className="truncate text-ink">{product.code || product.name}</span>
+        <span className="min-w-0 truncate text-ink">{product.code || product.name}</span>
       </nav>
 
       <div className="grid gap-7 lg:grid-cols-12 lg:gap-12">
         {/* Galeria com swipe mobile e zoom tela cheia */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <div className="relative overflow-hidden rounded-xl border border-line bg-white">
             {images.length > 0 ? (
               <>
@@ -324,7 +324,7 @@ export function ProductDetails() {
         </div>
 
         {/* Ficha técnica e bloco de orçamento B2B */}
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <div className="flex flex-wrap items-center gap-2">
             {product.code && (
               <span className="rounded-md bg-cocoa px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary-soft">
@@ -353,9 +353,9 @@ export function ProductDetails() {
           {quickHighlights.length > 0 && (
             <div className="mt-7 grid grid-cols-2 gap-3">
               {quickHighlights.map((item) => (
-                <div key={item.label} className="rounded-lg border border-line bg-surface-low px-4 py-3.5">
+                <div key={item.label} className="min-w-0 rounded-lg border border-line bg-surface-low px-4 py-3.5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-outline">{item.label}</p>
-                  <p className="mt-1.5 font-mono text-sm font-semibold text-ink">{item.value}</p>
+                  <p className="mt-1.5 break-words font-mono text-sm font-semibold text-ink">{item.value}</p>
                 </div>
               ))}
             </div>
@@ -364,8 +364,8 @@ export function ProductDetails() {
           {/* Bloco de adição à lista de orçamento */}
           <div className="mt-7 rounded-xl border border-line bg-white p-5 sm:p-6">
             <label htmlFor="quote-quantity" className="field-label">{m.product.quantity}</label>
-            <div className="flex items-stretch gap-2.5">
-              <div className="flex items-center overflow-hidden rounded-lg border border-line bg-surface-low">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch sm:gap-2.5">
+              <div className="flex w-fit shrink-0 items-center overflow-hidden rounded-lg border border-line bg-surface-low">
                 <button
                   type="button"
                   onClick={() => adjustQty(-1)}
@@ -395,7 +395,7 @@ export function ProductDetails() {
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
-              <button type="button" onClick={handleAddToList} className="btn btn-primary flex-1 px-4">
+              <button type="button" onClick={handleAddToList} className="btn btn-primary w-full min-w-0 px-4 sm:flex-1">
                 <ClipboardList className="h-4 w-4 shrink-0" />
                 <span className="truncate">{inList ? m.product.updateInList : m.product.addToList}</span>
               </button>
@@ -451,8 +451,8 @@ export function ProductDetails() {
               <dl className="mt-3.5 divide-y divide-line-soft overflow-hidden rounded-xl border border-line bg-white">
                 {specs.map((spec) => (
                   <div key={spec.label} className="flex items-baseline justify-between gap-4 px-4 py-3.5 text-sm">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-outline">{spec.label}</dt>
-                    <dd className="text-right font-medium text-ink">{spec.value}</dd>
+                    <dt className="shrink-0 font-mono text-[11px] uppercase tracking-[0.08em] text-outline">{spec.label}</dt>
+                    <dd className="min-w-0 break-words text-right font-medium text-ink">{spec.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -505,8 +505,8 @@ export function ProductDetails() {
 
       {/* Barra de ação fixa no celular (acima da navegação inferior) */}
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur-md md:hidden">
-        <div className="flex items-center gap-2">
-          <div className="flex items-center overflow-hidden rounded-lg border border-line bg-white">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex shrink-0 items-center overflow-hidden rounded-lg border border-line bg-white">
             <button
               type="button"
               onClick={() => adjustQty(-1)}
@@ -528,7 +528,7 @@ export function ProductDetails() {
               <Plus className="h-4 w-4" />
             </button>
           </div>
-          <button type="button" onClick={handleAddToList} className="btn btn-primary h-11 flex-1 px-3 text-xs">
+          <button type="button" onClick={handleAddToList} className="btn btn-primary h-11 min-w-0 flex-1 px-3 text-xs">
             <ClipboardList className="h-4 w-4 shrink-0" />
             <span className="truncate">{inList ? m.product.updateInList : m.product.addToList}</span>
           </button>
